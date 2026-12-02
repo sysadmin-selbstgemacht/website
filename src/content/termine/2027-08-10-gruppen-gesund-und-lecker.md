@@ -1,6 +1,6 @@
 ---
 titel: "Gruppen gesund und lecker glücklich kochen"
-leitung: ["beispiel-kursleitung","annekathrin-kuntke"]
+leitung: ["annekathrin-kuntke","beispiel-kursleitung"]
 beginn: 2027-08-10
 ende: 2027-08-13
 uhrzeit_beginn: "15:00"
