@@ -16,12 +16,4 @@ preis_ab: 500
 kursgebuehr: 400
 ust: 19
 ---
-s,m hfajdshcda+
-fda
-f
-das f
-dsa
-f
-dsa
-fdsa
-**fett**
+s,m hfajdshcda+ fda f das f dsa f dsa fdsa **fett**
