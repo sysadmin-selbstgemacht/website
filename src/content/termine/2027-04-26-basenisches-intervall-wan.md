@@ -1,5 +1,5 @@
 ---
-titel: "Basenisches Intervall- Wanderfasten mit Kräuterkraft und Frauenpower"
+titel: "Basisches Intervall- Wanderfasten mit Kräuterkraft und Frauenpower"
 leitung: ["evelyn-lerchner-und-katrin-lie"]
 beginn: 2027-04-26
 ende: 2027-05-01
