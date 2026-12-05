@@ -11,10 +11,15 @@ import { ICON } from '../lib/icons';
 
 const markiere = (t: string) => t.replace(/\[([^\]]+)\]/g, '<span class="offen-markiert">[$1]</span>');
 const werte = [
-  { wort: 'natürlich', text: '[ein Satz, Wortlaut offen]' },
-  { wort: 'einfach', text: '[ein Satz, Wortlaut offen]' },
-  { wort: 'sein', text: '[ein Satz, Wortlaut offen]' },
-  { wort: 'interessiert', text: '[ein Satz, Wortlaut offen: wir tun, was wir lieben]' },
+  { wort: 'natürlich', text: 'Wir lieben es echt, herzlich, unverstellt. Wir sind sicher, am Natürlichsten ist es, wenn wir alle einfach sein dürfen, wie wir in diesem Moment sind.' },
+  { wort: 'einfach', text: 'Ankommen, durchatmen, einfach sein – so bleibt viel Zeit für das, was wirklich wichtig und unbezahlbar ist. Wir sind überzeugt, dass im Einfachen das eigentlich Besondere liegt.' },
+  { wort: 'sein', text: 'Wir finden, manchmal ist es das Schönste, einfach nur da zu sein, den Moment zu genießen und sich selbst wieder ein bisschen näher zu kommen.' },
+  { wort: 'interessiert', text: 'Wir sind neugierig auf Menschen, hören gern ihre Geschichten, erleben mit, was sie bewegt, und freuen uns auf echte, herzliche Begegnungen.' },
+];
+// Porträts der Gastgeberinnen (Rückmeldung 05.12.; Name überall „Annekathrin“, Entscheidung Matthias)
+const gastgeberinnen = [
+  { name: 'Katrin', zeile: 'intuitiv, kreativ, naturverbunden und meist mit einer neuen Idee im Kopf', text: 'Ich liebe es, wenn neue Dinge unter meinen Händen entstehen. Garten, Wald und Tiere gehören genauso selbstverständlich in mein Leben, wie immer wieder Neues auszuprobieren. Oft folge ich dabei meinem Bauchgefühl und lasse so die schönsten Dinge entstehen. Auf diese Weise ist auch unser SELBSTGEMACHT entstanden. Mit Holz, Lehm und ganz viel Liebe zum Detail wurde Schritt für Schritt aus dem kleinen Konsum im Ort ein modernes, heimeliges Gäste- und Seminarhaus.' },
+  { name: 'Annekathrin', zeile: 'zuverlässig, herzlich, mit dem Auge für Details, die den Aufenthalt besonders machen', text: 'Mir liegen unsere Gäste sehr am Herzen. Ich koche mit Leidenschaft und sorge dafür, dass alles sauber, stimmig und zum Wohlfühlen ist. Kurz gesagt: Ich kümmere mich gern, und am liebsten so, dass sich alle rundum wohlfühlen.' },
 ];
 ---
 <Basis seite="ueberUns" geruest={false}>
@@ -33,8 +38,13 @@ const werte = [
 
   <section class="w uu-bewegt">
     <h2 class="h2">Was uns bewegt</h2>
-    <p class="p" set:html={markiere('Wir, Katrin und Annekathrin … [Philosophie in einem Satz, Entwurf:] Gemeinsame Zeit ist etwas Besonderes. Wir tun alles, damit Sie sie hier bestmöglich verbringen.')} />
-    <p class="p" set:html={markiere('[Zwei Sätze zu Katrin und Annekathrin: wer sie sind, was sie hierher gebracht hat.]')} />
+    <p class="p">Sie schenken uns Zeit mit Abstand zu Ihrem Alltag, und wir tun alles, damit diese Stunden und Tage zu etwas Besonderem werden.</p>
+    <p class="p">Als Gastgeberinnen sind wir zwei sehr unterschiedliche Persönlichkeiten: die eine gern immer mit einer Idee mehr, die andere gern mit jedem Detail im Blick.</p>
+    <div class="uu-personen">
+      {gastgeberinnen.map((g) => (
+        <div class="uu-person"><span class="uu-name">{g.name}</span><span class="uu-zeile">{g.zeile}</span><p>{g.text}</p></div>
+      ))}
+    </div>
   </section>
 
   <!-- Das Haus und Alfred: Desktop zwei Bild-Text-Reihen, mobil zwei Wischkarten (Wireframe) -->
@@ -45,7 +55,7 @@ const werte = [
         <div class="uu-bild"><Bild src={katalogBild('143')} alt="Das Haus mit Garten und Terrasse im Sommer" sizes="(min-width: 1024px) 680px, 350px" /></div>
         <div class="uu-text">
           <h2 class="h2 nur-desktop">Das Haus</h2>
-          <p class="p">Ein ehemaliger Konsum, 2010 gekauft und mit Lehm und heimischem Holz umgebaut. Seit 2012 heißt er SELBSTGEMACHT. Wir heizen mit Pellets, das Regenwasser fließt in den Teich.</p>
+          <p class="p">Der ehemalige Dorfkonsum trägt heute den modernen Fachwerkbau im Obergeschoss und Penthouse. Klares Design, warme, intensive Farben und große Fenster prägen die Architektur und lassen Gäste einfach entspannt und glücklich sein.</p>
         </div>
       </article>
       <article class="w uu-paar uu-gespiegelt uu-eng uu-karte">
@@ -53,7 +63,7 @@ const werte = [
         <div class="uu-text">
           <h2 class="h2 nur-desktop">Der Mann hinter dem Haus</h2>
           <span class="uu-kartentitel nur-mobil">Alfred Görstner</span>
-          <p class="p">Alfred Görstner ist Architekt und Maler. Er hat das Haus umgebaut, seine Bilder hängen in den Zimmern. Sein Atelier liegt ganz in der Nähe.</p>
+          <p class="p">Erst Architekt und Maler, jetzt Maler-Architekt, in jedem Fall Menschenfreund: Alfred Görstner. Unser SELBSTGEMACHT wurde von ihm konzipiert und entworfen. Genauso vielseitig wie er selbst ist seine Kunst. Sein Atelier liegt ganz in der Nähe. Unsere Verbindung zu ihm? Er ist Katrins Ehemann.</p>
           <a class="textlink uu-link" href="https://alfa-kunst.de/" target="_blank" rel="noopener">Zu Alfreds Website<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICON.extern} /></a>
         </div>
       </article>
@@ -73,7 +83,7 @@ const werte = [
     <div class="uu-bild"><Bild src={katalogBild('135')} alt="Selbstgemachte Marmelade in Gläsern auf altem Holz" sizes="(min-width: 1024px) 680px, 100vw" /></div>
     <div class="uu-text">
       <h2 class="h2">Selbstgemacht</h2>
-      <p class="p">Honig, Liköre, Aufstriche und Sirupe machen wir selbst. Dazu leben bei uns 10 Lamas und unsere Bienen.</p>
+      <p class="p">Schätze aus Garten und Wald dürfen ins Glas – auch das heißt für uns SELBSTGEMACHT. Marmeladen, Liköre, eigener Honig und liebenswerte Kleinigkeiten zum Mitnehmen warten auf Sie.</p>
     </div>
   </section>
 
@@ -84,12 +94,11 @@ const werte = [
   </section>
 
   <Faq id="faq-ueber-uns" fragen={[
-    { frage: 'Warum heißt das Haus SELBSTGEMACHT?', antwort: 'Weil vieles hier von Hand entsteht: Wir haben den ehemaligen Konsum mit Lehm und heimischem Holz umgebaut, und Honig, Liköre, Aufstriche und Sirupe machen wir selbst. Für uns ist SELBSTGEMACHT auch ein Gefühl: Selbstwirksamkeit, Freiheit, Möglichkeiten. [Entwurf aus Seitentexten, bitte freigeben]' },
-    { frage: 'Kann ich Alfreds Atelier besuchen?', antwort: '[offen: Sein Atelier liegt ganz in der Nähe; Besuch nach Absprache?]' },
+    { frage: 'Warum heißt das Haus SELBSTGEMACHT?', antwort: 'Weil vieles hier von Hand entsteht: Wir haben den ehemaligen Konsum mit Lehm und heimischem Holz umgebaut, und Honig, Liköre, Aufstriche und Sirupe machen wir selbst. Für uns ist SELBSTGEMACHT auch ein Gefühl: Selbstwirksamkeit, Freiheit, Möglichkeiten.' },
+    { frage: 'Kann ich Alfreds Atelier besuchen?', antwort: 'Nach Absprache freut sich Alfred Görstner über Ihr Interesse und Ihren Besuch.' },
   ]}>
     <Fragment slot="einleitung">
-      <p class="p nur-desktop"><span class="offen-markiert">[Absatz 1, etwa zwei Zeilen: die wichtigsten Antworten auf einen Blick.]</span></p>
-      <p class="p nur-desktop"><span class="offen-markiert">[Absatz 2, etwa zwei Zeilen: Ihre Frage ist nicht dabei? Annekathrin hilft gern weiter, per Telefon oder WhatsApp.]</span></p>
+      <p class="p nur-desktop">Antworten auf häufig wiederkehrende Fragen haben wir hier für Sie zusammengefasst.</p>
     </Fragment>
   </Faq>
 </Basis>
@@ -101,6 +110,11 @@ const werte = [
   .uu-wort { font-size: 40px; line-height: 1.1; font-weight: 200; color: var(--green-700); }
   .uu-bewegt { padding-top: 64px; display: flex; flex-direction: column; gap: 16px; }
   .uu-bewegt .p { max-width: 720px; }
+  .uu-personen { display: grid; gap: 16px; margin-top: 8px; }
+  .uu-person { background: #fff; border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.55; }
+  .uu-person p { margin: 8px 0 0; }
+  .uu-name { font-size: 20px; font-weight: 400; color: #000; }
+  .uu-zeile { font-style: italic; }
   .uu-paar { padding-top: 64px; display: grid; gap: 20px; }
   .uu-bild { border-radius: var(--radius-lg); overflow: hidden; }
   .uu-bild :global(img) { width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; display: block; }
@@ -132,6 +146,9 @@ const werte = [
     .uu-werte li { gap: 8px; }
     .uu-wort { font-size: 56px; }
     .uu-bewegt { padding-top: 96px; gap: 20px; }
+    .uu-personen { grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; }
+    .uu-person { padding: 32px; font-size: 16px; }
+    .uu-name { font-size: 24px; }
     .uu-paar { padding-top: 120px; grid-template-columns: 7fr 5fr; gap: 64px; align-items: center; }
     .uu-eng { padding-top: 64px; }
     .uu-gespiegelt { grid-template-columns: 5fr 7fr; }

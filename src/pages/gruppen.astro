@@ -11,13 +11,14 @@ import Erlebnisse from '../components/Erlebnisse.astro';
 import Ablauf from '../components/Ablauf.astro';
 import Faq from '../components/Faq.astro';
 import { katalogBild } from '../lib/bilder';
+import { LAGE, ERLEBNISSE, BARRIEREFREI } from '../lib/inhalte';
 ---
 <Basis seite="gruppen" anliegen="gruppe" geruest={false}>
   <ZielgruppenHero desktop="435" mobil="433" etikett="Gruppen" titel="Ein Haus einfach gemacht für Ihre Gruppe" />
 
   <!-- Versprechen -->
   <section class="w versprechen">
-    <p class="versprechen-text">Alle schlafen unter einem Dach, jedes Zimmer mit eigenem Bad. Sie kochen gemeinsam in der großen Küche und genießen zusammen an einer langen Tafel.<br />Auf Wunsch bekochen wir Sie liebevoll. <br />Platz für Rückzug gibt es auch.</p>
+    <p class="versprechen-text">Alle schlafen unter einem Dach, jedes Zimmer mit eigenem Bad. Sie kochen gemeinsam in der großen Küche und genießen zusammen an einer langen Tafel.<br />Auf Wunsch bekochen wir Sie liebevoll. <br />Platz für Rückzug? Natürlich.</p>
     <div class="versprechen-bild nur-desktop"><Bild src={katalogBild('430')} alt="Gedeckte Tafel auf der Terrasse" sizes="(min-width: 1024px) 700px, 0px" /></div>
   </section>
 
@@ -29,7 +30,7 @@ import { katalogBild } from '../lib/bilder';
       { icon: 'draussen', titel: 'Draußen genießen', text: 'Zwei Terrassen mit 220 m², Holzkohlegrill und Feuerschale.' },
       { icon: 'euro', titel: 'Preis', text: '890 € pro Nacht für 20 Personen, ab 2 Übernachtungen,<br>zzgl. 150 € Endreinigung.' },
     ]}
-    lage="Ländliche Idylle im Thüringer Vogtland."
+    lage={LAGE}
   />
 
   <section class="sektion" aria-labelledby="zeit-titel">
@@ -64,13 +65,7 @@ import { katalogBild } from '../lib/bilder';
   <Erlebnisse
     titel="Gemeinsam erleben"
     einleitung="Sich auf Neues einlassen, intensiv erleben, ausprobieren: Mit unseren Erlebnissen öffnen wir neue Perspektiven."
-    karten={[
-      { nr: '250', alt: 'Lamawanderung mit Kind', titel: 'Lamawanderung', text: 'Mit unseren Lamas Ruhe und Gelassenheit erleben.' },
-      { nr: '260', alt: 'Pizza backen am Steinofen', titel: 'Pizza backen am Steinofen', text: 'Gemeinsam, mit Begleitung.' },
-      { nr: '290', alt: 'Baumzelt im Wald', titel: 'Baumzeltübernachtung', text: 'Eine Nacht zwischen den Baumkronen, mit Blick in die Sterne.' },
-      { nr: '314', alt: 'Hängematten im Wald', titel: 'Hängemattenauszeit im Wald', text: 'Sanft schaukeln, dem Blätterrauschen lauschen und einfach sein.' },
-      { nr: '197', alt: 'Filzen mit Kind', titel: 'Filzen', text: 'Aus Wolle, Wasser und Seife entsteht mit eigenen Händen etwas Bleibendes.' },
-    ]}
+    karten={ERLEBNISSE}
   />
 
   <Ablauf
@@ -79,22 +74,23 @@ import { katalogBild } from '../lib/bilder';
       { titel: 'Wir melden uns', text: 'innerhalb eines Werktags und sprechen persönlich mit Ihnen' },
       { titel: 'Ihr Angebot', text: 'für Ihren Aufenthalt im ganzen Haus' },
     ]}
-    text="ist Ihre Ansprechpartnerin für Ihre Anfrage. [Text offen]"
+    text="ist Ansprechpartnerin für Ihre Gruppenanfrage. Für Ihr individuelles Angebot lassen Sie uns gemeinsam über Ihre Wünsche sprechen."
   />
 
   <Faq id="faq-gruppen" fragen={[
     { frage: 'Was ist im Preis enthalten?', antwort: 'Bettwäsche, Handtücher, Pflegeprodukte, Föhn, WLAN und Parken.' },
-    { frage: 'Küche und Verpflegung', antwort: 'Sie kochen selbst in unserer großen Selbstversorgerküche und essen gemeinsam an der Tafel im Aufenthaltsraum. Ab 16 Personen können Sie Verpflegung durch unser Hausteam dazubuchen: vegetarisch oder vegan, glutenfrei immer, laktosefrei auf Wunsch. Auch der Pizzaofen kann zum gemeinsamen Essen werden.' },
-    { frage: 'Kommen Kinder oder ein Hund mit?', antwort: 'Kinder sind herzlich willkommen. Für vier Kleinkinder ist Ausstattung vorhanden. Auch vierbeinige Gruppenmitglieder sind willkommen. [offen: Bedingungen für Hunde, z. B. Anzahl, Aufpreis]' },
-    { frage: 'Anreise, Abreise und Parken', antwort: 'Sie erreichen uns mit Bahn und Taxi oder mit dem Auto. Parken ist im Preis enthalten. [offen: Uhrzeiten Anreise/Abreise, Anzahl Stellplätze]' },
-    { frage: 'Bei Regen und für Ausflüge', antwort: 'Im Aufenthaltsraum mit Kamin ist Platz für alle. Dazu können Sie Erlebnisse buchen: Lamawanderung, Pizza backen am Steinofen, Filzen, eine Baumzeltübernachtung oder eine Hängemattenauszeit im Wald. Der Wald ist zwei Minuten zu Fuß entfernt. [offen: Ausflugsziele in der Umgebung]' },
-    { frage: 'Mindestaufenthalt und Kaution', antwort: 'Der Mindestaufenthalt beträgt zwei Nächte. [offen: Kaution]' },
-    { frage: 'Treppen und Barrierefreiheit', antwort: '[offen: keine Angaben in den Docs]' },
-    { frage: 'Lautstärke und Ruhezeiten', antwort: 'Ihre Gruppe hat das Haus für sich, Sie stören also keine anderen Gäste. [offen: Ruhezeiten im Ort]' },
+    { frage: 'Küche und Verpflegung', antwort: 'Sie kochen selbst in unserer großen Selbstversorgerküche und essen gemeinsam an der Tafel im Aufenthaltsraum. Ab 16 Personen können Sie Verpflegung durch unser Team dazubuchen: vegetarisch oder vegan, glutenfrei, laktosefrei auf Wunsch. Auch der Pizzaofen kann zum gemeinsamen Essen werden.' },
+    { frage: 'Kommen Kinder mit?', antwort: 'Kinder sind herzlich willkommen. Für vier Kleinkinder ist Ausstattung wie Hochstühle und Reisebetten vorhanden (10 € pro Nacht).' },
+    { frage: 'Kommt ein Hund mit?', antwort: 'Auch vierbeinige Gruppenmitglieder sind willkommen (20 € pro Nacht).' },
+    { frage: 'Anreise, Abreise und Parken', antwort: 'Sie erreichen uns mit Bahn und Taxi oder mit dem Auto. Parken auf dem öffentlichen Parkplatz am Haus ist kostenfrei. Anreise ab 15:00 Uhr, Abreise bis 11:00 Uhr. Sie wünschen individuelle Zeiten? Sprechen Sie uns an.' },
+    { frage: 'Bei Regen und für Ausflüge', antwort: 'Im Aufenthaltsraum mit Kamin ist Platz für alle. Dazu können Sie Erlebnisse buchen: Lamawanderung, Pizza backen am Steinofen, Filzen, eine Baumzeltübernachtung oder eine Hängemattenauszeit im nur 2 Minuten entfernten Wald.\nAusflugsziele gibt es viele bei uns im Vogtland. Wir kennen uns in der Region gut und geben sehr gern Tipps für Ausflüge, Wanderziele und Touren mit Ihrer Gruppe.' },
+    { frage: 'Mindestaufenthalt und Kaution', antwort: 'Am Wochenende wünschen wir uns einen Aufenthalt von mindestens zwei Nächten. Bei Belegung von nur einer Nacht erheben wir einen saisonabhängigen Zuschlag.\nBei Anreise erbitten wir eine Kaution von 300 € in bar. Nach Durchsicht der Zimmer in der Woche nach Ihrer Abreise überweisen wir sie auf Ihr Konto zurück. Eine Verrechnung mit dem Übernachtungspreis und anderen Leistungen ist aus buchhalterischen Gründen nicht möglich.' },
+    { frage: 'Treppen und Barrierefreiheit', antwort: BARRIEREFREI },
+    { frage: 'Lautstärke und Ruhezeiten', antwort: 'Ihre Gruppe hat das Haus für sich, Sie stören also keine anderen Gäste. Für Sie und unsere Nachbarn wünschen wir uns in der Zeit von 22:00 bis 06:00 Uhr einen angemessenen Geräuschpegel.' },
   ]}>
     <Fragment slot="einleitung">
-      <p class="p nur-desktop"><span class="offen-markiert">[Absatz 1, etwa zwei Zeilen: die wichtigsten Antworten auf einen Blick.]</span></p>
-      <p class="p nur-desktop"><span class="offen-markiert">[Absatz 2, etwa zwei Zeilen: Ihre Frage ist nicht dabei? Annekathrin hilft gern weiter, per Telefon oder WhatsApp.]</span></p>
+      <p class="p nur-desktop">Viele Erfahrungen durften wir mit unseren Gästen sammeln. Die Antworten auf die häufigsten Fragen haben wir für Sie zusammengefasst.</p>
+      <p class="p nur-desktop">Haben wir eine Frage, die Ihnen wichtig ist, nicht aufgeführt? Melden Sie sich bei Annekathrin und gemeinsam finden wir heraus, wie wir den Aufenthalt für Ihre Gruppe stimmig gestalten können.</p>
     </Fragment>
   </Faq>
 </Basis>

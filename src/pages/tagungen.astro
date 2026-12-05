@@ -13,6 +13,7 @@ import Faq from '../components/Faq.astro';
 import { katalogBild } from '../lib/bilder';
 import { FACTSHEET_LINK } from '../lib/kontakt';
 import { ICON } from '../lib/icons';
+import { LAGE, BARRIEREFREI } from '../lib/inhalte';
 const factsheet = FACTSHEET_LINK ?? '#';
 ---
 <Basis seite="tagungen" anliegen="firma" geruest={false}>
@@ -30,7 +31,7 @@ const factsheet = FACTSHEET_LINK ?? '#';
       { icon: 'bett', titel: 'Übernachten im Haus', text: 'Alle unter einem Dach: 10 Zimmer mit eigenem Bad, davon 5 Doppel-, 2 Einzel- und 3 Vierbettzimmer. Einzelbelegung möglich.' },
       { icon: 'suppe', titel: 'Verpflegung', text: 'Regional gekocht, wann und wie es zu Ihrem Tag passt. Vegetarisch und vegan möglich, glutenfrei und laktosefrei auf Wunsch.' },
     ]}
-    lage="Ländliche Idylle im Thüringer Vogtland."
+    lage={LAGE}
   />
 
   <section class="sektion" aria-labelledby="arbeiten-titel">
@@ -68,7 +69,7 @@ const factsheet = FACTSHEET_LINK ?? '#';
       <div class="wissen-karte"><span class="wissen-titel">Technik im Tagungsraum</span><span>Großer Fernseher, Beamer, Leinwand, Flipcharts, Pinnwände, Moderationskoffer, Bluetooth-Box</span>
         <a class="textlink" href={factsheet} download><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICON.download} />Factsheet (PDF)</a></div>
       <div class="wissen-karte"><span class="wissen-titel">Verpflegung nach Ihrem Rhythmus</span><span>Wir richten uns nach Ihrem Programm: Gegessen wird, wann es für Ihren Tag passt. Ernährungsgewohnheiten berücksichtigen wir, ob vegetarisch, vegan, glutenfrei oder laktosefrei. Volle Flexibilität bei bestem Geschmack.</span></div>
-      <div class="wissen-karte"><span class="wissen-titel">Rahmenprogramm</span><span class="offen-markiert">[Text offen. Kern: Im Gespräch finden wir gemeinsam heraus, was Ihr Team und Ihre Veranstaltung brauchen, damit sie gelingen.]</span></div>
+      <div class="wissen-karte"><span class="wissen-titel">Rahmenprogramm</span><span>Inhalte vertiefen oder Raum für etwas ganz anderes bieten? Wir unterstützen Ihr Anliegen mit kreativen, aktiven und kulinarischen Aktivitäten, in- und outdoor.</span></div>
     </div>
   </BildHintergrund>
 
@@ -80,18 +81,19 @@ const factsheet = FACTSHEET_LINK ?? '#';
       { titel: 'Wir melden uns', text: 'innerhalb eines Werktags und besprechen mit Ihnen, was Sie vorhaben' },
       { titel: 'Ihr Angebot', text: 'zugeschnitten auf Ihre Tagung' },
     ]}
+    name="Annekathrin Kuntke"
     text="begleitet Sie von der ersten Anfrage über Ihre Tage bei uns bis zur Rechnung. Eine Ansprechperson für alles."
   />
 
   <Faq id="faq-tagungen" fragen={[
-    { frage: 'Was enthält die Tagungspauschale?', antwort: 'Raum, Technik, Pausen, Mittag, Getränke. [offen: Bestätigung, ggf. Preisrahmen – Preis laut Brief auf Anfrage]' },
+    { frage: 'Was enthält die Tagungspauschale?', antwort: 'Raum, Technik, Pausen, Mittag, Getränke. Ein individuelles Angebot erstellen wir Ihnen gern auf Anfrage.' },
     { frage: 'Tagesveranstaltung oder mehrtägig?', antwort: 'Beides ist möglich. Für mehrtägige Tagungen übernachtet Ihr Team im Haus: 10 Zimmer mit eigenem Bad, Einzelbelegung möglich. Das Haus gehört in dieser Zeit nur Ihnen.' },
-    { frage: 'Anreise und Parken', antwort: 'Sie erreichen uns mit Bahn und Taxi oder mit dem Auto. Parken ist kostenfrei. [offen: Anzahl Stellplätze; „kostenfrei“ aus der Gruppen-FAQ übertragen, bitte bestätigen]' },
-    { frage: 'Ist das Haus barrierefrei?', antwort: '[offen]' },
+    { frage: 'Anreise und Parken', antwort: 'Sie erreichen uns mit Bahn und Taxi oder mit dem Auto. Parken ist kostenfrei auf dem öffentlichen Parkplatz direkt am Haus.' },
+    { frage: 'Ist das Haus barrierefrei?', antwort: BARRIEREFREI },
   ]}>
     <Fragment slot="einleitung">
-      <p class="p nur-desktop"><span class="offen-markiert">[Absatz 1, etwa zwei Zeilen: die wichtigsten Antworten auf einen Blick.]</span></p>
-      <p class="p nur-desktop"><span class="offen-markiert">[Absatz 2, etwa zwei Zeilen: Ihre Frage ist nicht dabei? Annekathrin hilft gern weiter, per Telefon oder WhatsApp.]</span></p>
+      <p class="p nur-desktop">Fragen, die Ihnen bei der Entscheidung für Ihre Tagung oder Ihr Seminar hilfreich sind, haben wir für Sie zusammengefasst.</p>
+      <p class="p nur-desktop">Ihre wichtigste Frage ist nicht beantwortet? Annekathrin Kuntke hilft Ihnen gern per Mail, WhatsApp oder ganz persönlich am Telefon.</p>
     </Fragment>
   </Faq>
 </Basis>

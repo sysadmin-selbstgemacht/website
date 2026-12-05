@@ -11,6 +11,7 @@ import VideoKarte from '../components/VideoKarte.astro';
 import Ablauf from '../components/Ablauf.astro';
 import Faq from '../components/Faq.astro';
 import { katalogBild } from '../lib/bilder';
+import { LAGE } from '../lib/inhalte';
 import { ICON } from '../lib/icons';
 import { SEITEN } from '../lib/seiten';
 ---
@@ -30,7 +31,7 @@ import { SEITEN } from '../lib/seiten';
       { icon: 'bett', titel: '22 Betten', text: '5 Doppel-, 2 Einzel- und 3 Vierbettzimmer, alle mit eigenem Bad.<br>Einzelbelegung möglich.' },
       { icon: 'euro', titel: 'Abrechnung', text: 'Ihre Teilnehmenden zahlen Zimmer und Verpflegung direkt bei uns. Die Kursgebühr zahlen sie direkt bei Ihnen.' },
     ]}
-    lage="Ländliche Idylle im Thüringer Vogtland."
+    lage={LAGE}
   />
 
   <Stimmen stimmen={[
@@ -65,8 +66,8 @@ import { SEITEN } from '../lib/seiten';
       folien={[
         { nr: '149', alt: 'Das Haus zwischen Bäumen', text: 'Unser Haus in dörflicher Idylle – hier werden sich alle wohlfühlen', position: 'center 40%' },
         { nr: '33', alt: 'Gruppe am Tisch zu Kursbeginn', text: 'Der Kurs beginnt – gespannte Aufmerksamkeit', position: 'center 35%' },
-        { nr: '179', alt: 'Aufenthaltsraum mit Küche', text: 'Im Aufenthaltsraum wird gemeinsam gegessen und zusammengesessen.' },
-        { nr: '341', alt: 'Aufenthaltsraum mit langen Tischen', text: 'Lange Tafeln für die ganze Gruppe.' },
+        { nr: '179', alt: 'Aufenthaltsraum mit Küche', text: 'Raum für Inhalte Ihres Kurses und Gemeinsamkeit' },
+        { nr: '341', alt: 'Aufenthaltsraum mit langen Tischen', text: 'Unser lichtdurchfluteter Raum für das Wunschsetup Ihres Kurses.' },
         { nr: '175', alt: 'Waschschale im Bad', text: 'Durchdachtes Design auch im Bad.' },
         { nr: '241', alt: 'Zimmer mit Kitchenette', text: 'Helle Zimmer zum Ankommen und Ausruhen.' },
         { nr: '194', alt: 'Malpalette und Pinsel', text: 'Raum für kreatives Arbeiten.' },
@@ -85,13 +86,12 @@ import { SEITEN } from '../lib/seiten';
       { titel: 'Ihr Vertrag', text: 'mit allem, was wir für die Durchführung Ihres Kurses bei uns vereinbaren' },
       { titel: 'Ihr Kurs auf unserer Webseite', text: 'mit Ihrer Kursbeschreibung und allen notwendigen Details. So wissen Ihre Teilnehmenden, worum es geht, und melden sich über den Link direkt bei Ihnen an.' },
     ]}
-    text="ist Ihre Ansprechpartnerin für Ihre Anfrage. [Text offen]"
+    text="ist nicht nur Ansprechpartnerin für Ihre Anfrage, sondern betreut Sie und Ihre Teilnehmenden auch während Ihrer gesamten Kurszeit."
   />
 
   <Faq id="faq-kursleitende" fragen={[
-    { frage: 'Wie ist der Kursraum ausgestattet?', antwort: 'Fußbodenheizung; Matten und Kissen für 8 Teilnehmende.\nDer Raum lässt sich für Yoga, Qigong oder kreatives Arbeiten komplett leer räumen.\nFläche insgesamt 60 m².' },
-    { frage: 'Welche Ernährung ist möglich?', antwort: 'Vegetarisch und vegan, Fastenverpflegung, glutenfrei immer, laktosefrei auf Wunsch. Besondere Formen wie ayurvedisch sprechen wir mit Ihnen ab.' },
-    { frage: 'Mindestdauer und Mindestbelegung', antwort: '[offen: Mindestdauer; Ausgleich pro leerem Zimmer steht nur im Vertrag, daher hier evtl.: „Das besprechen wir persönlich und halten es im Vertrag fest.“]' },
+    { frage: 'Wie ist der Kursraum ausgestattet?', antwort: 'Fußbodenheizung, bodentiefe Fenster, Sicht- und Sonnenschutz, abdunkelbar, Balkon.\nVariable Bestuhlung mit Stühlen, Tischen, Sesseln und Sitzsäcken oder auch ganz leer.\nSeparate Spüle für kreatives Arbeiten. 70-Zoll-Screen, Leinwand, Beamer.' },
+    { frage: 'Welche Ernährung ist möglich?', antwort: 'Vegetarisch und vegan, Fastenverpflegung, glutenfrei, laktosefrei auf Wunsch. Besondere Formen wie ayurvedisch sprechen wir mit Ihnen ab.' },
     { frage: 'Anreise der Teilnehmenden', antwort: 'Ihre Teilnehmenden reisen mit Bahn und Taxi oder mit dem Auto an. Das Haus liegt in der Mitte Deutschlands, gut erreichbar aus allen Richtungen.' },
     { frage: 'Wie wird abgerechnet?', antwort: 'Ihre Teilnehmenden zahlen Zimmer und Verpflegung direkt bei uns. Die Kursgebühr zahlen sie bei Ihnen. Alles Weitere halten wir in Ihrem Vertrag fest.' },
     { frage: 'Machen Sie Werbung für unseren Kurs?', antwort: 'Wir stellen Ihren Kurs auf unsere Terminseite, mit Ihrem Text. Ihre Teilnehmenden melden sich direkt bei Ihnen an.' },

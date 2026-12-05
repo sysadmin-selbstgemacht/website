@@ -5,6 +5,7 @@
 import { getCollection, getEntries } from 'astro:content';
 import Basis from '../../layouts/Basis.astro';
 import Erlebnisse from '../../components/Erlebnisse.astro';
+import { ERLEBNISSE } from '../../lib/inhalte';
 import { monatsName, istMehrtaegig, namenText } from '../../lib/termine';
 import { naechte, euro } from '../../lib/termin-felder';
 import { ICON } from '../../lib/icons';
@@ -81,13 +82,7 @@ for (const t of termine) {
   <Erlebnisse
     titel="Erlebnis anfragen"
     einleitung="Diese Erlebnisse vereinbaren wir mit Ihnen zu Ihrem Wunschtermin."
-    spalten={4}
-    karten={[
-      { nr: '181', alt: 'Lamas auf der Wiese', titel: 'Lamawanderung', text: '[ein Satz]' },
-      { nr: '357', alt: 'Kräuter und Zutaten auf dem Tisch', titel: 'Kräuterwanderung', text: '[ein Satz]' },
-      { nr: '260', alt: 'Pizza wird in den Steinofen geschoben', titel: 'Pizza backen', text: '[ein Satz]' },
-      { nr: '197', alt: 'Filzen mit Kind', titel: 'Filzen', text: '[ein Satz]' },
-    ]}
+    karten={ERLEBNISSE}
   >
     <div class="w"><a class="knopf umrandet erlebnis-knopf" href="#anfrage">Erlebnis anfragen</a></div>
   </Erlebnisse>

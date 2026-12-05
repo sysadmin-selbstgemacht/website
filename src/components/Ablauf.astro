@@ -4,8 +4,9 @@
 // Desktop: Schritte links, Karte rechts; mit karteLinks umgekehrt (Tagungen).
 import Bild from './Bild.astro';
 import { katalogBild } from '../lib/bilder';
-interface Props { titel?: string; schritte: { titel: string; text: string }[]; text: string; gespiegelt?: boolean; karteLinks?: boolean }
-const { titel = 'So läuft Ihre Anfrage', schritte, text, gespiegelt = false, karteLinks = false } = Astro.props;
+interface Props { titel?: string; schritte: { titel: string; text: string }[]; text: string; gespiegelt?: boolean; karteLinks?: boolean; name?: string }
+const { titel = 'So läuft Ihre Anfrage', schritte, text, gespiegelt = false, karteLinks = false, name = 'Annekathrin' } = Astro.props;
+// name: auf Tagungen mit Nachnamen (Businessbereich, Rückmeldung 05.12.)
 const markiere = (t: string) => t.replace(/\[([^\]]+)\]/g, '<span class="offen-markiert">[$1]</span>');
 ---
 <section class:list={['w sektion ablauf', { 'karte-links': karteLinks }]}>
@@ -18,9 +19,9 @@ const markiere = (t: string) => t.replace(/\[([^\]]+)\]/g, '<span class="offen-m
     </ol>
   </div>
   <div class="abl-karte">
-    <div class:list={['abl-bild', { gespiegelt }]}><Bild src={katalogBild('p389')} alt="Annekathrin" sizes="(min-width: 1024px) 590px, 100vw" /></div>
+    <div class:list={['abl-bild', { gespiegelt }]}><Bild src={katalogBild('p389')} alt={name} sizes="(min-width: 1024px) 590px, 100vw" /></div>
     <div class="abl-unten">
-      <p><strong>Annekathrin</strong> <span set:html={markiere(text)} /></p>
+      <p><strong>{name}</strong> <span set:html={markiere(text)} /></p>
       <a class="knopf" href="#anfrage">Anfragen</a>
     </div>
   </div>

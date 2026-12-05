@@ -16,27 +16,27 @@ export interface Seite {
 export const SEITEN = {
   start: {
     pfad: '/',
-    titel: 'SELBSTGEMACHT – Seminar- und Gästehaus in Thüringen',
+    titel: 'SELBSTGEMACHT – Gäste- und Seminarhaus in Thüringen',
     beschreibung:
-      'Ein Haus, exklusiv für eine Gruppe: Seminar- und Gästehaus in Arnsgrün für Familien, Freundeskreise, Tagungen, Kurse und Retreats, mit 22 Betten.',
+      'Ein Haus, exklusiv für eine Gruppe: Gäste- und Seminarhaus in Arnsgrün für Gruppen, Tagungen, Kurse und Retreats, 22 Betten in 10 Zimmern mit 10 Bädern.',
   },
   gruppen: {
     pfad: '/gruppen/',
-    titel: 'Gruppenhaus für Familien und Freunde · SELBSTGEMACHT',
+    titel: 'Gruppenunterkunft für Familien und Freunde · SELBSTGEMACHT',
     beschreibung:
-      'Das ganze Haus für Familienfeste, Freundeswochenenden und Gruppenreisen: 10 Zimmer, 22 Betten, Küche, Terrassen und Wiese in Arnsgrün.',
+      'Das ganze Haus für Familientreffen, Freundeskreise und Gruppen: 10 Zimmer, 22 Betten, Küche, 2 Terrassen, Holzkohlegrill, Steinbackofen, Außenküche.',
   },
   tagungen: {
     pfad: '/tagungen/',
     titel: 'Tagungshaus für Teams und Workshops · SELBSTGEMACHT',
     beschreibung:
-      'Ungestört tagen im eigenen Haus: Seminarraum mit Technik, Verpflegung, Rahmenprogramm mit Lamas und Wald. Für Teams, Workshops und Seminare in Thüringen.',
+      'Das ganze Haus zum ungestörten Tagen: Seminarraum mit Technik, Verpflegung, individuelle Rahmenprogramme. Für Teams, Workshops und Seminare in Thüringen.',
   },
   kursleitende: {
     pfad: '/kursleitende/',
     titel: 'Seminarhaus für Kurse und Retreats · SELBSTGEMACHT',
     beschreibung:
-      'Das ganze Haus für Kurs oder Retreat: Seminarraum, Unterkunft und Verpflegung für die Gruppe. Auf Wunsch veröffentlichen wir den Kurs auf unserer Seite.',
+      'Das ganze Haus für Kurs oder Retreat: Seminarraum, Unterkunft und Verpflegung für die Gruppe. Auf Wunsch veröffentlichen wir Ihren Kurs auf unserer Seite.',
   },
   termine: {
     pfad: '/termine/',

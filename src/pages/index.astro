@@ -7,6 +7,7 @@ import Slider from '../components/Slider.astro';
 import Stimmen from '../components/Stimmen.astro';
 import BildHintergrund from '../components/BildHintergrund.astro';
 import { katalogBild } from '../lib/bilder';
+import { LAGE } from '../lib/inhalte';
 import { SEITEN } from '../lib/seiten';
 import { ROUTE_LINK } from '../lib/kontakt';
 import lageskizze from '../assets/bilder/lageskizze.svg?raw';
@@ -98,7 +99,7 @@ const stimmen = [
           {fakten.map((f) => <div class="fakt"><span class="fakt-zahl">{f.zahl}</span><span>{f.text}</span></div>)}
         </div>
         <div class="lage">
-          <p class="p">Ländliche Idylle im Thüringer Vogtland. <span class="offen-markiert">[Formulierung zur Lage offen]</span></p>
+          <p class="p">{LAGE}</p>
           <a class="textlink" href={ROUTE_LINK} target="_blank" rel="noopener">Route planen in Google Maps<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg></a>
         </div>
       </div>
@@ -114,7 +115,7 @@ const stimmen = [
       hoeheDesktop={640}
       folien={[
         { nr: '534', alt: 'Das Haus von oben am Abend', text: 'Viel Platz und viele Möglichkeiten – innen und außen – das ganze Haus für Sie allein.' },
-        { nr: '271', alt: 'Aufenthaltsraum mit Küche', text: 'Wandelbare Räume – behaglich in jedem Setting.' },
+        { nr: '271', alt: 'Aufenthaltsraum mit Küche', text: 'Wandelbare Räume – behaglich für Gruppen, Tagungen und Kurse.' },
         { nr: '478', alt: 'Abend an der Feuerschale', position: 'center 75%', text: 'Den Tag gemeinsam ausklingen lassen – reden, lachen oder einfach nur ins Feuer schauen.' },
         { nr: '178', alt: 'Bewegungsraum mit Sitzkissen', text: 'Ob für ein Seminar oder eine Yogasession, Tageslicht ist immer willkommen.' },
         { nr: '250', alt: 'Lamawanderung', position: 'center 9%', text: 'Unterwegs mit unseren Lamas – hier ergeben sich besondere Momente.' },
