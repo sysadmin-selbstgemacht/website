@@ -21,7 +21,7 @@ import { createChallenge, verifySolution, randomInt } from 'altcha-lib';
 import { deriveKey } from 'altcha-lib/algorithms/web/pbkdf2';
 import { connect } from 'cloudflare:sockets';
 import { sende, SmtpFehler, type SmtpZugang } from './smtp';
-import { intern, medien, type InternEnv } from './intern';
+import { intern, medien, automatischOnline, type InternEnv } from './intern';
 import { video } from './video';
 import { verfuegbarkeit, type VerfuegbarkeitEnv } from './verfuegbarkeit';
 import { ANLIEGEN, ALLE_ANLIEGEN, ANREDE, FELDER, BESCHRIFTUNG, STANDARD, GRENZEN, UEBERNACHTUNG, MIN_NAECHTE, naechte, sichtbareFelder, pflichtfelder, type Anliegen, type Feld } from '../src/lib/anfrage';
@@ -253,6 +253,10 @@ export default {
       // Vorschau-Stufe: Fehler sichtbar. Vor dem Go-live auf allgemeine Meldung kürzen.
       return json({ status: 'error', message: 'intern', detail: String(e) }, 500);
     }
+  },
+  // Jede Minute: gespeicherte Änderungen aus dem Termin-Formular online stellen, sobald ihre Prüfung grün ist
+  async scheduled(_ereignis: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(automatischOnline(env).catch((e) => console.error('automatisch online', String(e))));
   },
 };
 

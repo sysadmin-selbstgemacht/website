@@ -15,6 +15,8 @@
   // Bilder zu Terminen und Kursleitungen (nicht im Repo). Bucket vor dem ersten Deploy anlegen!
   "r2_buckets": [{ "binding": "MEDIEN", "bucket_name": "selbst-gemacht-medien" }],
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // Termin-Formular: jede Minute gespeicherte Änderungen online stellen, sobald die Prüfung grün ist (worker/intern.ts)
+  "triggers": { "crons": ["* * * * *"] },
   // Rate Limit für das Anfrageformular: höchstens 3 Anfragen je 60 s und IP, je Cloudflare-Standort, ungefähr.
   "ratelimits": [
     { "name": "ANFRAGE_LIMIT", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }
@@ -23,8 +25,7 @@
   // Empfänger (MAIL_AN) und Zugangsdaten stehen NICHT hier, sondern als Variable/Secret bei Cloudflare.
   // Variablen aus dem Dashboard (MAIL_AN, MAIL_VON) bei jedem Deploy behalten; MAIL_MODUS steuert das Repo
   "keep_vars": true,
-  // VORSCHAU_HOST: Basis der Vorschau-Adressen (bleibt workers.dev, auch nach dem Go-live)
-  "vars": { "MAIL_MODUS": "senden", "GITHUB_REPO": "sysadmin-selbstgemacht/website", "VORSCHAU_HOST": "selbst-gemacht.fabian-liesch.workers.dev" },
+  "vars": { "MAIL_MODUS": "senden", "GITHUB_REPO": "sysadmin-selbstgemacht/website" },
   "preview_urls": true,
   // Vorschau je Branch und Pull Request (Workers Builds, Befehl `npx wrangler preview`).
   // Bindings und Variablen werden NICHT von oben geerbt, sie müssen hier eigens stehen.

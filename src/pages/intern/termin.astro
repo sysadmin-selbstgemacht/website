@@ -143,6 +143,24 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
     #laden { margin-top: 2rem; }
     [hidden] { display: none !important; }
     @media (max-width: 30rem) { .zwei { grid-template-columns: 1fr; } .kopf .titel small { display: none; } }
+    #vorschau { border: 0; border-radius: var(--radius-md); padding: 1.25rem; width: min(760px, calc(100vw - 1rem)); max-height: calc(100vh - 2rem); box-shadow: 0 10px 40px rgb(0 0 0 / .3); }
+    #vorschau::backdrop { background: rgb(0 0 0 / .55); }
+    .vs-kopf { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .vs-kopf h2 { margin: 0; font-size: 1.2rem; font-weight: 500; }
+    .vs-teil { margin: 1.25rem 0 .5rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--n500); }
+    .vs-karte { border: 1px solid var(--n200); border-radius: var(--radius-md); padding: 1rem; }
+    .vs-zeile { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; }
+    .vs-bild { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); background: var(--n200); display: block; }
+    .vs-datum { font-weight: 600; margin-top: 1rem; }
+    .vs-h1 { font-size: 1.6rem; font-weight: 500; margin: .25rem 0 .5rem; line-height: 1.2; }
+    .vs-fakten { display: grid; gap: .75rem; margin-top: 1rem; }
+    .vs-fakten > div { background: var(--n50); border-radius: var(--radius-md); padding: .75rem 1rem; }
+    .vs-fakten strong { display: block; font-weight: 600; }
+    .vs-text { margin-top: 1rem; }
+    .vs-fehlt { color: #a33; }
+    .etikett.gelb { background: #fff4cc; color: #6b5200; }
+    li.weg { opacity: .55; }
+    li.weg .eintrag-titel { text-decoration: line-through; }
     #zuschnitt { border: 0; border-radius: var(--radius-md); padding: 1.25rem; width: min(760px, calc(100vw - 2rem)); box-shadow: 0 10px 40px rgb(0 0 0 / .3); }
     #zuschnitt::backdrop { background: rgb(0 0 0 / .55); }
     #zuschnitt h2 { margin: 0 0 .5rem; font-size: 1.2rem; font-weight: 500; }
@@ -171,13 +189,14 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
         <button class="haupt" data-aktion="neu">+ Neuer Termin</button>
       </div>
 
-      <div id="entwuerfe-block" hidden>
-        <h2>Entwürfe <span class="zahl" id="entwuerfe-zahl"></span></h2>
-        <p class="hinweis">Noch nicht veröffentlicht. Erst nach „Veröffentlichen“ auf der Website sichtbar.</p>
-        <ul class="liste entwurf-liste" id="entwuerfe"></ul>
+      <p class="hinweis">Gespeicherte Änderungen gehen automatisch online. Bis sie auf der Website stehen, dauert es etwa 5 Minuten; solange zeigt ein Etikett den Stand. Diese Seite aktualisiert sich selbst.</p>
+
+      <div id="neu-block" hidden>
+        <h2>Neu, noch nicht auf der Website <span class="zahl" id="neu-zahl"></span></h2>
+        <ul class="liste entwurf-liste" id="neu-liste"></ul>
       </div>
 
-      <h2>Veröffentlicht <span class="zahl" id="kommend-zahl"></span></h2>
+      <h2>Kommende Termine <span class="zahl" id="kommend-zahl"></span></h2>
       <input type="search" id="suche" class="suche" placeholder="Termin suchen (Titel oder Kursleitung)" aria-label="Termine durchsuchen" />
       <ul class="liste" id="kommend"></ul>
       <p class="leise" id="kommend-leer" hidden>Keine kommenden Termine.</p>
@@ -186,7 +205,6 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
         <ul class="liste" id="vergangen"></ul>
         <button class="leise-knopf mehr" id="vergangen-mehr" hidden>Weitere anzeigen</button>
       </details>
-      <p class="hinweis">Gerade veröffentlichte Änderungen erscheinen hier nach etwa zwei Minuten.</p>
 
       <h2>Kursleitungen <span class="zahl" id="leitungen-zahl"></span></h2>
       <div class="zeile"><button data-aktion="leitung-neu">+ Neue Kursleitung</button></div>
@@ -312,7 +330,8 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
         </fieldset>
 
         <div class="unten">
-          <button type="submit" class="haupt" id="speichern">Speichern und Vorschau</button>
+          <button type="button" data-aktion="vorschau">Vorschau ansehen</button>
+          <button type="submit" class="haupt" id="speichern">Speichern und online stellen</button>
           <button type="button" data-aktion="zurueck">Abbrechen</button>
         </div>
       </form>
@@ -324,33 +343,20 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       <form id="leitung" novalidate>
         <div data-leitung-felder=""></div>
         <div class="unten">
-          <button type="submit" class="haupt">Speichern und Vorschau</button>
+          <button type="submit" class="haupt">Speichern und online stellen</button>
           <button type="button" data-aktion="zurueck">Abbrechen</button>
         </div>
       </form>
     </section>
 
-    <!-- Status eines Entwurfs -->
-    <section id="v-status" hidden>
-      <h1 id="status-titel">Entwurf</h1>
-      <div class="stand">
-        <div class="schritt"><span class="punkt gruen"></span><span>Gespeichert als Entwurf</span></div>
-        <div class="schritt"><span class="punkt" id="punkt-pruefung"></span><span id="text-pruefung">Vorschau wird gebaut …</span></div>
-        <p class="hinweis" id="hinweis-pruefung">Das dauert meist ein bis drei Minuten. Diese Seite aktualisiert sich selbst.</p>
-        <div id="vorschau-block" class="stand" hidden>
-          <a id="vorschau-link" class="knopf gross" target="_blank" rel="noopener">Vorschau öffnen ↗</a>
-          <span class="hinweis">Öffnet in einem neuen Tab. Dieses Formular bleibt offen. Beim ersten Mal fragt die Vorschau nach dem Mailcode.</span>
-          <span class="hinweis adresse" id="vorschau-adresse"></span>
-        </div>
-        <div class="zeile">
-          <button class="haupt" id="veroeffentlichen" disabled>Veröffentlichen</button>
-          <button id="weiter" hidden>Weiter bearbeiten</button>
-          <button class="gefahr" id="verwerfen">Entwurf verwerfen</button>
-        </div>
-        <p><button data-aktion="zurueck" class="klein">Zur Übersicht</button></p>
-      </div>
-    </section>
   </main>
+
+  <!-- Vorschau im Formular (05.12.): so erscheint der Termin, ohne auf den Bau einer Vorschau-Seite zu warten -->
+  <dialog id="vorschau" aria-labelledby="vorschau-titel">
+    <div class="vs-kopf"><h2 id="vorschau-titel">Vorschau</h2><button type="button" data-vs="zu">Schließen</button></div>
+    <div id="vorschau-inhalt"></div>
+    <div class="zs-knoepfe"><button type="button" class="haupt" data-vs="speichern">Speichern und online stellen</button><button type="button" data-vs="zu">Weiter bearbeiten</button></div>
+  </dialog>
 
   <!-- Bildausschnitt wählen (Rückmeldung 05.12.): verschieben und zoomen, gespeichert wird nur der Ausschnitt 16:9 -->
   <dialog id="zuschnitt" aria-labelledby="zuschnitt-titel">
@@ -366,18 +372,19 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
   </dialog>
 
   <script>
-    import { GRENZEN_TERMIN as T, GRENZEN_LEITUNG as L, MEDIEN_GROESSEN, MEDIEN_MAX_BYTES, beschreibungText, naechte } from '../../lib/termin-felder';
+    import { GRENZEN_TERMIN as T, GRENZEN_LEITUNG as L, MEDIEN_GROESSEN, MEDIEN_MAX_BYTES, beschreibungText, naechte, VERPFLEGUNG, verpflegungZusatz, PREIS_AB_UST, KURSPREIS_UST, kurspreisUmfang, euro, ustText, type Ust, type Verpflegung } from '../../lib/termin-felder';
+    import { datumKopf, datumLang, datumText, uhrzeitText } from '../../lib/termine';
     import { textZuHtml, einfuegenHtml, einfuegenAusHtml, editorZuText, editorTextLaenge } from '../../lib/beschreibung-editor';
 
     type Bildteile = { gross: string; klein: string; url: string };
-    type Stand = { termine: any[]; kursleitungen: any[]; hausbilder: any[]; entwuerfe: any[] };
+    type Aenderung = { pr: number; titel: string; art: 'termin' | 'kursleitung'; id: string; loeschen: boolean; zustand: 'pruefung' | 'unterwegs' | 'fehler' | 'entwurf' };
+    type Stand = { termine: any[]; kursleitungen: any[]; hausbilder: any[]; aenderungen: Aenderung[] };
     let stand: Stand;
     let zustand: { modus: 'neu' | 'bearbeiten' | 'kopie'; id?: string; von?: string; bildBisher?: string } = { modus: 'neu' };
     let neuesBild: Bildteile | null = null;
     let leitungFoto: Bildteile | null = null;
     let leitungBearbeiten: { id?: string; fotoBisher?: string } = {};
     let entwurfsLeitungen: any[] = [];
-    let statusPr: { pr: number; branch: string; titel?: string } | null = null;
     let poll: number | undefined;
 
     const $ = <E extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as E;
@@ -409,9 +416,8 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       return { ok: r.ok, status: r.status, ...j };
     }
 
-    function zeige(v: 'uebersicht' | 'termin' | 'leitung' | 'status') {
+    function zeige(v: 'uebersicht' | 'termin' | 'leitung') {
       for (const s of $$('main > section')) s.hidden = s.id !== 'v-' + v;
-      if (v !== 'status' && poll) { clearTimeout(poll); poll = undefined; }
       window.scrollTo(0, 0);
     }
 
@@ -421,35 +427,61 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
     const leitungName = (id: string) => stand.kursleitungen.find((l) => l.id === id)?.daten.name ?? id;
     const daumen = (url?: string) => url ? `<img class="daumen" src="${esc(url)}" alt="" loading="lazy" />` : '<span class="daumen leer">kein Bild</span>';
 
+    // Etikett und Knöpfe für eine Änderung, die noch nicht auf der Website ist
+    const ETIKETT: Record<Aenderung['zustand'], [string, string, string]> = {
+      // [Etikett, Etikett beim Löschen, Farbe]
+      pruefung: ['wird online gestellt', 'wird gelöscht', 'gelb'],
+      unterwegs: ['gleich auf der Website', 'wird gelöscht', 'gelb'],
+      fehler: ['Fehler – nicht online', 'Löschen fehlgeschlagen', 'rot'],
+      entwurf: ['nicht online', 'Löschen nicht online', ''],
+    };
+    function etikett(a?: Aenderung) {
+      if (!a) return '';
+      const [t, tl, farbe] = ETIKETT[a.zustand];
+      return `<span class="etikett ${farbe}">${a.loeschen ? tl : t}</span>`;
+    }
+    function aenderungKnoepfe(a: Aenderung) {
+      // Ältere Entwürfe (vor der Umstellung) und Fehler: selbst entscheiden
+      if (a.zustand === 'entwurf') return `<button class="klein haupt" data-aktion="online" data-pr="${a.pr}" data-titel="${esc(a.titel)}">Online stellen</button>
+        <button class="klein gefahr" data-aktion="verwerfen-liste" data-pr="${a.pr}" data-titel="${esc(a.titel)}">Verwerfen</button>`;
+      if (a.zustand === 'fehler') return `<button class="klein gefahr" data-aktion="verwerfen-liste" data-pr="${a.pr}" data-titel="${esc(a.titel)}">Änderung verwerfen</button>`;
+      return '';
+    }
+    const aenderungZu = (art: string, id: string) => stand.aenderungen.find((a) => a.art === art && a.id === id);
+
     function zeichnen() {
-      const ent = stand.entwuerfe;
-      $('#entwuerfe-block').hidden = !ent.length;
-      $('#entwuerfe-zahl').textContent = String(ent.length);
-      $('#entwuerfe').innerHTML = ent.map((e: any) => {
-        const loeschen = /löschen/i.test(e.titel);
-        const t = e.art === 'termin' ? stand.termine.find((x) => x.id === e.id) : null;
-        return `<li>${daumen(t?.vorschau)}
-          <div><div>${loeschen ? '<span class="etikett rot">Löschen</span>' : `<span class="etikett">${t ? 'Änderung' : e.art === 'termin' ? 'Neu' : 'Kursleitung'}</span>`}</div>
-          <div class="eintrag-titel">${esc(e.titel.replace(/^(Termin|Kursleitung)( löschen)?: /, ''))}</div></div>
+      const bekannt = new Set([...stand.termine.map((t) => 'termin/' + t.id), ...stand.kursleitungen.map((l) => 'kursleitung/' + l.id)]);
+      const neu = stand.aenderungen.filter((a) => !bekannt.has(`${a.art}/${a.id}`));
+      $('#neu-block').hidden = !neu.length;
+      $('#neu-zahl').textContent = String(neu.length);
+      $('#neu-liste').innerHTML = neu.map((a) => `<li>${daumen()}
+          <div><div>${etikett(a)}</div>
+          <div class="eintrag-titel">${esc(a.titel.replace(/^(Termin|Kursleitung)( löschen)?: /, ''))}</div>
+          ${a.zustand === 'fehler' ? '<div class="eintrag-meta">Die Prüfung ist fehlgeschlagen. Bitte Matthias Bescheid geben.</div>' : ''}</div>
           <div class="aktionen">
-            <button class="klein haupt" data-aktion="status" data-pr="${e.pr}" data-branch="${esc(e.branch)}">Vorschau und Veröffentlichen</button>
-            ${loeschen ? '' : `<button class="klein" data-aktion="${e.art === 'termin' ? 'bearbeiten' : 'leitung-bearbeiten'}" data-id="${esc(e.id)}">Weiter bearbeiten</button>`}
-            <button class="klein gefahr" data-aktion="verwerfen-liste" data-pr="${e.pr}" data-titel="${esc(e.titel)}">Verwerfen</button>
-          </div></li>`;
-      }).join('');
-      const offen = new Set(ent.map((e: any) => e.branch));
+            ${a.loeschen ? '' : `<button class="klein" data-aktion="${a.art === 'termin' ? 'bearbeiten' : 'leitung-bearbeiten'}" data-id="${esc(a.id)}">Bearbeiten</button>`}
+            ${aenderungKnoepfe(a)}
+          </div></li>`).join('');
+      // Solange etwas unterwegs ist, die Übersicht leise aktualisieren
+      if (poll) clearTimeout(poll);
+      poll = stand.aenderungen.some((a) => a.zustand === 'pruefung' || a.zustand === 'unterwegs') ? window.setTimeout(aktualisieren, 20000) : undefined;
       const q = ($<HTMLInputElement>('#suche').value || '').trim().toLowerCase();
       const passt = (t: any) => !q || `${t.daten.titel} ${(t.daten.leitung ?? []).map(leitungName).join(' ')}`.toLowerCase().includes(q);
-      const zeile = (t: any) => `
-        <li>${daumen(t.vorschau)}
+      const zeile = (t: any) => {
+        const a = aenderungZu('termin', t.id);
+        const weg = a?.loeschen && a.zustand !== 'fehler';
+        return `
+        <li${weg ? ' class="weg"' : ''}>${daumen(t.vorschau)}
           <div><div class="eintrag-datum">${esc(datum(t.daten.beginn))}${t.daten.ende && t.daten.ende !== t.daten.beginn ? ' – ' + esc(datum(t.daten.ende)) : ''}</div>
           <div class="eintrag-titel">${esc(t.daten.titel)}</div>
-          <div class="eintrag-meta">${esc((t.daten.leitung ?? []).map(leitungName).join(', '))} ${offen.has('termin/' + t.id) ? '<span class="etikett">Entwurf offen</span>' : ''}</div></div>
-          <div class="aktionen">
+          <div class="eintrag-meta">${esc((t.daten.leitung ?? []).map(leitungName).join(', '))} ${etikett(a)}</div></div>
+          <div class="aktionen">${weg ? aenderungKnoepfe(a!) : `
             <button class="klein" data-aktion="bearbeiten" data-id="${esc(t.id)}">Bearbeiten</button>
             <button class="klein" data-aktion="kopie" data-id="${esc(t.id)}">Als Vorlage kopieren</button>
             <button class="klein gefahr" data-aktion="loeschen" data-id="${esc(t.id)}">Löschen</button>
+            ${a ? aenderungKnoepfe(a) : ''}`}
           </div></li>`;
+      };
       const sortiert = [...stand.termine].sort((a, b) => String(a.daten.beginn).localeCompare(String(b.daten.beginn)));
       const kommend = sortiert.filter((t) => String(t.daten.ende ?? t.daten.beginn) >= heute).filter(passt);
       const vergangen = sortiert.filter((t) => String(t.daten.ende ?? t.daten.beginn) < heute).reverse().filter(passt);
@@ -464,9 +496,9 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       $('#vergangen-mehr').hidden = vergangen.length <= vergangenAnzahl;
       $('#leitungen-zahl').textContent = String(stand.kursleitungen.length);
       $('#leitungen').innerHTML = [...stand.kursleitungen].sort((a, b) => a.daten.name.localeCompare(b.daten.name, 'de')).map((l) => `
-        <li>${daumen(l.vorschau)}
+        <li${aenderungZu('kursleitung', l.id)?.loeschen ? ' class="weg"' : ''}>${daumen(l.vorschau)}
           <div><div class="eintrag-titel">${esc(l.daten.name)}</div>
-          <div class="eintrag-meta">${l.daten.mail ? esc(l.daten.mail) : 'ohne Mail – nur für eigene Termine'}</div></div>
+          <div class="eintrag-meta">${l.daten.mail ? esc(l.daten.mail) : 'ohne Mail – nur für eigene Termine'} ${etikett(aenderungZu('kursleitung', l.id))}</div></div>
           <div class="aktionen"><button class="klein" data-aktion="leitung-bearbeiten" data-id="${esc(l.id)}">Bearbeiten</button>
           <button class="klein gefahr" data-aktion="leitung-loeschen" data-id="${esc(l.id)}">Löschen</button></div></li>`).join('');
     }
@@ -478,6 +510,16 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       stand = r;
       zeichnen();
       zeige('uebersicht');
+    }
+
+    // Leise neu laden, solange die Übersicht offen ist
+    async function aktualisieren() {
+      poll = undefined;
+      if ($('#v-uebersicht').hidden) return;
+      const r = await api('/api/intern/stand').catch(() => null);
+      if (!r?.ok || $('#v-uebersicht').hidden) return;
+      stand = r;
+      zeichnen();
     }
 
     // ---------- Bilder ----------
@@ -777,7 +819,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
         if (!r.ok) { melde('Termin konnte nicht geladen werden: ' + (r.message ?? r.status), 'rot'); return; }
         entwurfsLeitungen = r.leitungenEntwurf ?? [];
         $('#termin-ueberschrift').textContent = 'Termin bearbeiten';
-        $('#termin-quelle').textContent = r.quelle === 'entwurf' ? 'Du bearbeitest den Entwurf. Die veröffentlichte Fassung bleibt online, bis du veröffentlichst.' : 'Änderungen gehen erst online, wenn du sie veröffentlichst.';
+        $('#termin-quelle').textContent = r.quelle === 'entwurf' ? 'Eine gespeicherte Änderung zu diesem Termin ist noch nicht auf der Website. Du bearbeitest diese Fassung.' : '';
         terminFuellen(r.daten, r.beschreibung);
         zustand.bildBisher = r.daten.bild;
         radio('bildart', 'behalten');
@@ -821,8 +863,8 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       try {
         const r = await api('/api/intern/termin', body);
         if (!r.ok) { r.felder ? fehlerZeigen(r.felder) : melde('Speichern fehlgeschlagen: ' + (r.message ?? r.status), 'rot'); return; }
-        melde('');
-        statusZeigen({ pr: r.pr, branch: r.branch, titel: body.felder.titel });
+        await laden();
+        melde(`Gespeichert: „${body.felder.titel}“. Geht automatisch online und ist in etwa 5 Minuten auf der Website.`, 'gruen');
       } finally { knopf.disabled = false; }
     }
 
@@ -857,74 +899,69 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       melde('Wird gespeichert …');
       const r = await api('/api/intern/kursleitung', { id: leitungBearbeiten.id, felder: leitungWerte(box), foto: leitungFoto ? { gross: leitungFoto.gross, klein: leitungFoto.klein } : undefined });
       if (!r.ok) { r.felder ? fehlerZeigen(r.felder, box) : melde('Speichern fehlgeschlagen: ' + (r.message ?? r.status), 'rot'); return; }
-      melde('');
-      statusZeigen({ pr: r.pr, branch: r.branch, titel: String(leitungWerte(box).name) });
-    }
-
-    // ---------- Status, Veröffentlichen ----------
-    function statusZeigen(p: { pr: number; branch: string; titel?: string }) {
-      statusPr = p;
-      $('#status-titel').textContent = p.titel ? `Entwurf: ${p.titel}` : 'Entwurf';
-      $('#vorschau-block').hidden = true;
-      $<HTMLButtonElement>('#veroeffentlichen').disabled = true;
-      $('#weiter').hidden = !!p.titel?.startsWith('Löschen');
-      $('#punkt-pruefung').className = 'punkt laeuft';
-      $('#text-pruefung').textContent = 'Vorschau wird gebaut …';
-      $('#hinweis-pruefung').textContent = 'Das dauert meist ein bis drei Minuten. Diese Seite aktualisiert sich selbst.';
-      zeige('status');
-      statusAbfragen();
-    }
-
-    async function statusAbfragen() {
-      if (!statusPr) return;
-      const r = await api(`/api/intern/status?pr=${statusPr.pr}`).catch(() => null);
-      if ($('#v-status').hidden || !r) return;
-      if (!r.ok) { melde('Stand konnte nicht abgefragt werden: ' + (r.message ?? r.status), 'rot'); return; }
-      $('#status-titel').textContent = r.titel;
-      $('#weiter').hidden = /löschen/i.test(r.titel);
-      if (r.zustand !== 'entwurf') { melde(r.zustand === 'veroeffentlicht' ? 'Ist bereits veröffentlicht.' : 'Entwurf wurde verworfen.'); return; }
-      const punkt = $('#punkt-pruefung'), t = $('#text-pruefung'), h = $('#hinweis-pruefung');
-      const vorbei = r.pruefung === 'gruen' || r.pruefung === 'rot';
-      punkt.className = 'punkt ' + (r.pruefung === 'gruen' ? 'gruen' : r.pruefung === 'rot' ? 'rot' : 'laeuft');
-      t.textContent = r.pruefung === 'gruen' ? 'Vorschau ist fertig, die Prüfung ist grün.' : r.pruefung === 'rot' ? 'Die Prüfung ist rot. So geht der Entwurf nicht online.' : 'Vorschau wird gebaut …';
-      h.textContent = r.pruefung === 'gruen' ? 'Bitte die Vorschau ansehen, vor allem auf dem Handy. Passt alles, veröffentlichen.'
-        : r.pruefung === 'rot' ? 'Meist ist ein Feld nicht in Ordnung. Bitte weiter bearbeiten und erneut speichern, sonst Matthias Bescheid geben.'
-        : 'Das dauert meist ein bis drei Minuten. Diese Seite aktualisiert sich selbst.';
-      const link = $<HTMLAnchorElement>('#vorschau-link');
-      if (r.vorschau) {
-        const id = statusPr.branch.split('/').slice(1).join('/');
-        const ziel = statusPr.branch.startsWith('termin/') && !r.titel.startsWith('Termin löschen') ? `/termine/${id}/` : '/termine/';
-        link.href = r.vorschau + ziel;
-        $('#vorschau-adresse').textContent = link.href;
-        $('#vorschau-block').hidden = false;
-      } else $('#vorschau-block').hidden = true;
-      $<HTMLButtonElement>('#veroeffentlichen').disabled = r.pruefung !== 'gruen';
-      // Den Vorschau-Link schreibt Cloudflare als Kommentar an den PR, manchmal kurz nach dem Grün
-      if (!vorbei || (r.pruefung === 'gruen' && !r.vorschau)) poll = window.setTimeout(statusAbfragen, 8000);
-    }
-
-    async function veroeffentlichen() {
-      if (!statusPr) return;
-      if (!confirm(`„${$('#status-titel').textContent}“ jetzt veröffentlichen? Die Änderung ist danach auf der Website sichtbar.`)) return;
-      const b = $<HTMLButtonElement>('#veroeffentlichen');
-      b.disabled = true; melde('Wird veröffentlicht …');
-      const r = await api('/api/intern/veroeffentlichen', { pr: statusPr.pr });
-      if (!r.ok) { melde(r.message ?? 'Veröffentlichen fehlgeschlagen', 'rot'); b.disabled = false; return; }
-      melde('Veröffentlicht. In etwa zwei Minuten ist es auf der Website zu sehen.', 'gruen');
-      statusPr = null;
       await laden();
-      melde('Veröffentlicht. In etwa zwei Minuten ist es auf der Website zu sehen.', 'gruen');
+      melde(`Gespeichert: „${leitungWerte(box).name}“. Geht automatisch online und ist in etwa 5 Minuten auf der Website.`, 'gruen');
     }
 
-    async function verwerfen() {
-      if (!statusPr) return;
-      if (!confirm(`Entwurf „${$('#status-titel').textContent}“ verwerfen? Die Änderungen gehen verloren; die veröffentlichte Fassung bleibt.`)) return;
-      const r = await api('/api/intern/verwerfen', { pr: statusPr.pr });
-      if (!r.ok) { melde(r.message ?? 'Verwerfen fehlgeschlagen', 'rot'); return; }
-      statusPr = null;
-      await laden();
-      melde('Entwurf verworfen.');
+    // ---------- Vorschau im Formular ----------
+    const tagDatum = (iso: string) => new Date(iso + 'T12:00:00Z');
+    function vorschauZeigen() {
+      const fehlt = (t: string) => `<span class="vs-fehlt">[${t} fehlt]</span>`;
+      const b = wert('beginn'), e = wert('ende') || b;
+      const ub = wert('uhrzeit_beginn'), ue = wert('uhrzeit_ende');
+      const titel = wert('titel').trim();
+      const uebernachtung = radio('uebernachtung') === 'ja';
+      const verpflegung = wert('verpflegung') as Verpflegung;
+      const komplett = radio('preisart') === 'komplett';
+      const zahl = (s: string) => { const n = Number(s.replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return s.trim() && Number.isFinite(n) ? n : undefined; };
+      const kp = zahl(wert('kurspreis_komplett')), ka = zahl(wert('kursgebuehr')), pa = zahl(wert('preis_ab'));
+      const ust = wert('ust') === '' ? undefined : (Number(wert('ust')) as Ust);
+      const eigen = radio('art') === 'eigen';
+      const art = radio('bildart');
+      const bild = art === 'neu' ? neuesBild?.url : art === 'hausbild' ? bildUrl($$<HTMLInputElement>('input[name=hausbild]').find((r) => r.checked)?.value) : bildUrl(zustand.bildBisher);
+      const namen = [
+        ...$$<HTMLInputElement>('input[name=leitung]').filter((c) => c.checked).map((c) => leitungName(c.value)),
+        ...$$<HTMLFieldSetElement>('#neue-leitungen > fieldset').map((f) => String(leitungWerte(f).name || '(neue Kursleitung)')),
+      ];
+      const gueltig = !!b && e >= b;
+      const db = gueltig ? tagDatum(b) : null, de = gueltig ? tagDatum(e) : null;
+      const n = gueltig ? naechte(b, e) : 0;
+      const zeit = db && de && ub && ue ? uhrzeitText({ beginn: db, ende: de, uhrzeit_beginn: ub, uhrzeit_ende: ue }) : '';
+      const fakten: string[] = [];
+      fakten.push(`<div><strong>Termin</strong>${db && de ? esc(datumLang(db, de)) : fehlt('Datum')}<br>${n ? `${n} ${n === 1 ? 'Übernachtung' : 'Übernachtungen'} · ` : ''}${esc(zeit) || fehlt('Uhrzeit')}</div>`);
+      let preisListe = '';
+      if (komplett) {
+        fakten.push(`<div><strong>Kurspreis</strong>${kp !== undefined ? `${esc(euro(kp))} (${KURSPREIS_UST}) pro Person für ${esc(kurspreisUmfang({ uebernachtung, verpflegung }))}${eigen ? '' : ', zu zahlen an die Kursleitung'}.` : fehlt('Kurspreis')}</div>`);
+        if (kp !== undefined) preisListe = `${euro(kp)} für ${kurspreisUmfang({ uebernachtung, verpflegung })}`;
+      } else {
+        if (ka !== undefined) {
+          fakten.push(`<div><strong>Kursgebühr</strong>${esc(euro(ka))} (${ust !== undefined ? esc(ustText(ust)) : fehlt('Umsatzsteuer')})${eigen ? '' : ', zu zahlen an die Kursleitung'}</div>`);
+          preisListe = `${euro(ka)}${uebernachtung ? ' zzgl. Übernachtung' : ''}`;
+        }
+        if (pa !== undefined) fakten.push(`<div><strong>${uebernachtung ? 'Übernachtung und Verpflegung' : 'Verpflegung'}</strong>ab ${esc(euro(pa))} (${PREIS_AB_UST}) pro Person für den gesamten Aufenthalt${uebernachtung ? ', je nach Zimmerkategorie' : ''}. Gezahlt wird vor Ort.</div>`);
+      }
+      if (verpflegung && verpflegung !== 'keine' && VERPFLEGUNG[verpflegung]) fakten.push(`<div><strong>Verpflegung</strong>${esc(VERPFLEGUNG[verpflegung])}. ${esc(verpflegungZusatz(verpflegung))}</div>`);
+      fakten.push(`<div><strong>Kursleitung</strong>${namen.length ? esc(namen.join(', ')) : fehlt('Kursleitung')}</div>`);
+      $('#vorschau-inhalt').innerHTML = `
+        <p class="hinweis">So erscheint der Termin auf der Website (vereinfacht, ohne Seitengestaltung). Nichts ist gespeichert.</p>
+        <div class="vs-teil">In der Terminliste</div>
+        <div class="vs-karte vs-zeile"><strong>${db && de ? esc(datumText(db, de)) : fehlt('Datum')}</strong><span>${esc(titel) || fehlt('Titel')}${preisListe ? `<br><span class="hinweis">${esc(preisListe)}</span>` : ''}</span></div>
+        <div class="vs-teil">Auf der Terminseite</div>
+        ${bild ? `<img class="vs-bild" src="${esc(bild)}" alt="" />` : `<p>${fehlt('Bild')}</p>`}
+        <div class="vs-datum">${db && de ? esc(datumKopf(db, de)) : ''}</div>
+        <div class="vs-h1">${esc(titel) || fehlt('Titel')}</div>
+        <p>${esc(wert('kurzbeschreibung')) || fehlt('Kurzbeschreibung')}</p>
+        <div class="vs-fakten">${fakten.join('')}</div>
+        <div class="vs-teil">Über den Kurs</div>
+        <div class="vs-text">${ed.textContent?.trim() ? ed.innerHTML : '<p class="hinweis">(keine Beschreibung)</p>'}</div>`;
+      $<HTMLDialogElement>('#vorschau').showModal();
     }
+    $('#vorschau').addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('[data-vs]')?.dataset.vs;
+      if (!a) return;
+      $<HTMLDialogElement>('#vorschau').close();
+      if (a === 'speichern') F().requestSubmit();
+    });
 
     // ---------- Ereignisse ----------
     document.addEventListener('click', async (e) => {
@@ -937,44 +974,48 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
           case 'bearbeiten': return void (await terminOeffnen('bearbeiten', id));
           case 'kopie': return void (await terminOeffnen('kopie', id));
           case 'zurueck': melde(''); return void (await laden());
-          case 'status': return statusZeigen({ pr: Number(b.dataset.pr), branch: b.dataset.branch! });
+          case 'vorschau': return vorschauZeigen();
           case 'leitung-neu': return void (await leitungOeffnen());
           case 'leitung-bearbeiten': return void (await leitungOeffnen(id));
           case 'leitung-hinzu': return neueLeitungHinzu();
           case 'leitung-entfernen': b.closest('fieldset')?.remove(); return;
           case 'loeschen': {
             const t = stand.termine.find((x) => x.id === id)!;
-            if (!confirm(`Termin „${t.daten.titel}“ am ${datum(t.daten.beginn)} löschen? Er verschwindet von der Website, sobald du das Löschen veröffentlichst. Das Kursbild wird dann ebenfalls gelöscht.`)) return;
+            if (!confirm(`Termin „${t.daten.titel}“ am ${datum(t.daten.beginn)} endgültig löschen? Er verschwindet in etwa 5 Minuten von der Website, das Kursbild wird ebenfalls gelöscht.`)) return;
+            b.setAttribute('disabled', '');
             const r = await api('/api/intern/termin/loeschen', { id });
-            if (!r.ok) return melde(r.message ?? 'Löschen fehlgeschlagen', 'rot');
-            return statusZeigen({ pr: r.pr, branch: r.branch, titel: `Löschen: ${t.daten.titel}` });
+            if (!r.ok) { b.removeAttribute('disabled'); return melde(r.message ?? 'Löschen fehlgeschlagen', 'rot'); }
+            await laden();
+            return melde(`„${t.daten.titel}“ wird gelöscht. In etwa 5 Minuten ist er von der Website verschwunden.`, 'gruen');
           }
           case 'verwerfen-liste': {
-            if (!confirm(`Entwurf „${b.dataset.titel}“ verwerfen? Die Änderungen gehen verloren; die veröffentlichte Fassung bleibt.`)) return;
+            if (!confirm(`„${b.dataset.titel}“ verwerfen? Diese Änderung geht verloren; was auf der Website steht, bleibt.`)) return;
             b.setAttribute('disabled', '');
             const r = await api('/api/intern/verwerfen', { pr: Number(b.dataset.pr) });
             if (!r.ok) { b.removeAttribute('disabled'); return melde(r.message ?? 'Verwerfen fehlgeschlagen', 'rot'); }
             await laden();
-            return melde('Entwurf verworfen.', 'gruen');
+            return melde('Änderung verworfen.', 'gruen');
+          }
+          case 'online': {
+            if (!confirm(`„${b.dataset.titel}“ jetzt online stellen? In etwa 5 Minuten ist es auf der Website.`)) return;
+            b.setAttribute('disabled', '');
+            const r = await api('/api/intern/veroeffentlichen', { pr: Number(b.dataset.pr) });
+            if (!r.ok) { b.removeAttribute('disabled'); return melde(r.message ?? 'Online stellen fehlgeschlagen', 'rot'); }
+            await laden();
+            return melde('Wird online gestellt. In etwa 5 Minuten ist es auf der Website.', 'gruen');
           }
           case 'leitung-loeschen': {
             const l = stand.kursleitungen.find((x) => x.id === id)!;
-            if (!confirm(`Kursleitung „${l.daten.name}“ löschen?`)) return;
+            if (!confirm(`Kursleitung „${l.daten.name}“ endgültig löschen?`)) return;
             const r = await api('/api/intern/kursleitung/loeschen', { id });
             if (!r.ok) return melde(r.termine ? `„${l.daten.name}“ leitet noch: ${r.termine.join(', ')}. Erst diese Termine ändern oder löschen.` : r.message ?? 'Löschen fehlgeschlagen', 'rot');
-            return statusZeigen({ pr: r.pr, branch: r.branch, titel: `Löschen: ${l.daten.name}` });
+            await laden();
+            return melde(`„${l.daten.name}“ wird gelöscht.`, 'gruen');
           }
         }
       } catch (err: any) { if (err?.message !== 'anmeldung') melde('Fehler: ' + err?.message, 'rot'); }
     });
 
-    $('#weiter').addEventListener('click', () => {
-      if (!statusPr) return;
-      const id = statusPr.branch.split('/').slice(1).join('/');
-      statusPr.branch.startsWith('termin/') ? terminOeffnen('bearbeiten', id) : leitungOeffnen(id);
-    });
-    $('#veroeffentlichen').addEventListener('click', veroeffentlichen);
-    $('#verwerfen').addEventListener('click', verwerfen);
     F().addEventListener('submit', terminSpeichern);
     F().addEventListener('input', terminAnpassen);
     F().addEventListener('change', terminAnpassen);

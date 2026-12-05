@@ -4,8 +4,12 @@
 // (Signatur, Zielgruppe, Ablauf) und die Mailadresse gegen INTERN_ERLAUBT. Fehlt die Einrichtung,
 // bleibt alles gesperrt.
 //
-// Ablauf jeder Änderung: Branch termin/<kennung> bzw. kursleitung/<kennung> → Commit → Pull Request
-// → Vorschau (Workers Builds) → „Veröffentlichen“ (Squash-Merge, nur bei grüner Prüfung).
+// Ablauf jeder Änderung (seit 05.12.2026 ohne Entwurfsschritt): „Speichern“ legt Branch termin/<kennung>
+// bzw. kursleitung/<kennung> mit Commit und Pull Request an (main ist geschützt: PR und Prüfung Pflicht).
+// Sobald die Prüfung „Workers Builds“ grün ist, stellt der Worker die Änderung selbst online (Squash-Merge):
+// beim Abruf der Übersicht und jede Minute per Cron (scheduled). Kein Klick auf „Veröffentlichen“ mehr.
+// Pull Requests des Formulars tragen dafür den Marker AUTO im Text. Ältere ohne Marker bleiben Entwürfe,
+// bis sie jemand im Formular online stellt oder verwirft.
 // Bilder liegen in R2 (Binding MEDIEN), nie im Repo. Siehe docs/termin-formular.md.
 //
 //   GET  /medien/<schlüssel>/<klein|gross>   öffentlich: Bild aus R2
@@ -13,12 +17,11 @@
 //   GET  /api/intern/termin?id=               ein Termin (Entwurf, sonst main)
 //   GET  /api/intern/kursleitung?id=          eine Kursleitung (Entwurf, sonst main)
 //   POST /api/intern/termin                   speichern (neu, bearbeiten, kopie)
-//   POST /api/intern/termin/loeschen          Löschen als Entwurf anlegen
+//   POST /api/intern/termin/loeschen          Löschen (geht wie jede Änderung automatisch online)
 //   POST /api/intern/kursleitung              speichern
-//   POST /api/intern/kursleitung/loeschen     Löschen als Entwurf anlegen (nur wenn kein Termin sie nutzt)
-//   GET  /api/intern/status?pr=               Stand der Prüfung, Vorschau-Link
-//   POST /api/intern/veroeffentlichen         Entwurf veröffentlichen (Merge)
-//   POST /api/intern/verwerfen                Entwurf verwerfen
+//   POST /api/intern/kursleitung/loeschen     Löschen (nur wenn kein Termin sie nutzt)
+//   POST /api/intern/veroeffentlichen         älteren Entwurf online stellen (Merge bei grüner Prüfung)
+//   POST /api/intern/verwerfen                Änderung verwerfen, solange sie nicht online ist
 
 import { Github, GithubFehler, type Datei } from './github';
 import { base64ZuBytes, pruefeBild } from './bild';
@@ -37,7 +40,6 @@ export interface InternEnv {
   ACCESS_AUD?: string; // Application Audience (AUD) Tag der Access-Anwendung
   INTERN_ERLAUBT?: string; // Mailadressen, mit Komma getrennt
   INTERN_LOKAL?: string; // "ja": ohne Access, NUR auf localhost (wrangler dev)
-  VORSCHAU_HOST?: string; // workers.dev-Adresse des Workers, Basis der Vorschau-Adressen
 }
 
 const TERMINE = 'src/content/termine';
@@ -253,11 +255,12 @@ function pruefeTermin(f: any, stand: Stand, neueNamen: Map<string, string>) {
 // Commit und Pull Request als ein Schritt. Scheitert etwas und der Branch ist neu,
 // wird er wieder entfernt, damit kein halber Entwurf (Branch ohne PR) zurückbleibt.
 class EntwurfFehler extends Error {}
+const AUTO = '<!-- termin-formular: automatisch online -->';
 async function entwurfSchreiben(gh: Github, branch: string, nachricht: string, dateien: Datei[], titel: string, text: string): Promise<number> {
   const neu = !(await gh.branchSha(branch));
   try {
     await gh.commit(branch, 'main', nachricht, dateien);
-    return await gh.prAnlegenOderAktualisieren(branch, titel, text);
+    return await gh.prAnlegenOderAktualisieren(branch, titel, `${text}\n\n${AUTO}`);
   } catch (e) {
     if (neu) await gh.api('Branch entfernen', `/git/refs/heads/${branch}`, { method: 'DELETE' }).catch(() => {});
     const schritt = e instanceof GithubFehler ? `${e.schritt} (${e.status})` : 'unbekannt';
@@ -387,7 +390,7 @@ async function terminSpeichern(request: Request, env: InternEnv, gh: Github): Pr
     const branch = `termin/${id}`;
     const titel = `Termin: ${p.daten.titel} (${datumDE(String(p.daten.beginn))})`;
     const bildVorher = bisher && typeof bisher.bild === 'string' ? bisher.bild : null;
-    const pr = await entwurfSchreiben(gh, branch, `${titel}\n\n${modus === 'bearbeiten' ? 'Geändert' : 'Angelegt'} über das Termin-Formular.`, dateien, titel, 'Angelegt über das Termin-Formular (/intern/termin/). Vorschau: siehe Prüfung „Workers Builds“. Veröffentlichen über das Formular.');
+    const pr = await entwurfSchreiben(gh, branch, `${titel}\n\n${modus === 'bearbeiten' ? 'Geändert' : 'Angelegt'} über das Termin-Formular.`, dateien, titel, 'Gespeichert über das Termin-Formular (/intern/termin/). Geht automatisch online, sobald die Prüfung „Workers Builds“ grün ist.');
     // Bild eines früheren Entwurfsstands, das weder live noch neu ist, gleich entfernen
     if (bildVorher && bildVorher !== bildWert && bildVorher !== bildMain) await medienLoeschen(env, [bildVorher]);
     await medienLoeschen(env, verwaist);
@@ -403,11 +406,11 @@ async function terminLoeschen(request: Request, env: InternEnv, gh: Github): Pro
   const id = String(b?.id ?? '');
   if (!/^[a-z0-9-]{3,80}$/.test(id)) return fehler(400, 'id');
   const roh = await gh.text(`${TERMINE}/${id}.md`, 'main');
-  if (!roh) return fehler(404, 'Termin ist nicht veröffentlicht. Entwürfe bitte verwerfen.');
+  if (!roh) return fehler(404, 'Termin ist noch nicht online. Bitte in der Übersicht „Verwerfen“ wählen.');
   const d = lesen(roh).daten;
   const branch = `termin/${id}`;
   const titel = `Termin löschen: ${d.titel} (${datumDE(String(d.beginn))})`;
-  const pr = await entwurfSchreiben(gh, branch, `${titel}\n\nGelöscht über das Termin-Formular.`, [{ pfad: `${TERMINE}/${id}.md`, loeschen: true }], titel, 'Löschen über das Termin-Formular. Das Kursbild wird beim Veröffentlichen aus dem Bildspeicher entfernt.');
+  const pr = await entwurfSchreiben(gh, branch, `${titel}\n\nGelöscht über das Termin-Formular.`, [{ pfad: `${TERMINE}/${id}.md`, loeschen: true }], titel, 'Löschen über das Termin-Formular. Geht automatisch online; das Kursbild wird dann aus dem Bildspeicher entfernt.');
   return json({ status: 'ok', id, pr, branch });
 }
 
@@ -468,7 +471,7 @@ async function leitungLoeschen(request: Request, env: InternEnv, gh: Github): Pr
   const nutzer = stand.termine.filter((t) => Array.isArray(t.daten.leitung) && (t.daten.leitung as string[]).includes(id));
   if (nutzer.length) return fehler(409, 'Kursleitung wird noch genutzt', { termine: nutzer.map((t) => t.daten.titel) });
   const roh = await gh.text(`${LEITUNGEN}/${id}.json`, 'main');
-  if (!roh) return fehler(404, 'Kursleitung ist nicht veröffentlicht. Entwürfe bitte verwerfen.');
+  if (!roh) return fehler(404, 'Kursleitung ist noch nicht online. Bitte in der Übersicht „Verwerfen“ wählen.');
   const name = JSON.parse(roh).name;
   const branch = `kursleitung/${id}`;
   const titel = `Kursleitung löschen: ${name}`;
@@ -476,36 +479,12 @@ async function leitungLoeschen(request: Request, env: InternEnv, gh: Github): Pr
   return json({ status: 'ok', id, pr, branch });
 }
 
-// Vorschau-Link aus der Prüfung von Workers Builds (Check-Run) oder einem Kommentar am PR
-function vorschauAus(text: string, produktiv: string): string | null {
-  const urls = text.match(/https:\/\/[a-z0-9.-]+\.workers\.dev[^\s)"'<>\]|]*/gi) ?? [];
-  const passend = urls.map((u) => u.replace(/[.,;]+$/, '')).filter((u) => new URL(u).host !== produktiv);
-  return passend[0] ? new URL(passend[0]).origin : null;
-}
-
-async function status(request: Request, gh: Github, vorschauHost: string): Promise<Response> {
-  const n = Number(new URL(request.url).searchParams.get('pr'));
-  if (!Number.isInteger(n) || n < 1) return fehler(400, 'pr');
-  const pr = await gh.api<any>('PR lesen', `/pulls/${n}`);
-  if (!/^(termin|kursleitung)\//.test(pr.head.ref)) return fehler(403, 'Kein Entwurf des Termin-Formulars');
-  const runs = await gh.api<any>('Prüfung lesen', `/commits/${pr.head.sha}/check-runs?per_page=50`);
+// Prüfung „Workers Builds“ eines Commits
+async function pruefung(gh: Github, sha: string): Promise<'laeuft' | 'gruen' | 'rot'> {
+  const runs = await gh.api<any>('Prüfung lesen', `/commits/${sha}/check-runs?per_page=50`);
   const lauf = (runs.check_runs ?? []).find((r: any) => /workers builds/i.test(r.name));
-  let pruefung: 'wartet' | 'laeuft' | 'gruen' | 'rot' = 'wartet';
-  if (lauf) pruefung = lauf.status !== 'completed' ? 'laeuft' : lauf.conclusion === 'success' ? 'gruen' : 'rot';
-  const produktiv = new URL(request.url).host;
-  let vorschau = lauf ? vorschauAus(`${lauf.output?.summary ?? ''}\n${lauf.output?.text ?? ''}\n${lauf.details_url ?? ''}`, produktiv) : null;
-  if (!vorschau && pruefung === 'gruen') {
-    const k = await gh.api<any[]>('Kommentare lesen', `/issues/${n}/comments?per_page=30`);
-    vorschau = vorschauAus(k.map((c) => c.body).join('\n'), produktiv);
-  }
-  // Ohne Kommentar (z. B. Build lief vor dem PR): Adresse nach dem Muster von Workers Builds
-  // <branch, Sonderzeichen als ->-<worker>.<konto>.workers.dev bilden
-  if (!vorschau && pruefung === 'gruen' && vorschauHost) vorschau = `https://${pr.head.ref.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${vorschauHost}`;
-  return json({
-    status: 'ok', pr: n, titel: pr.title, branch: pr.head.ref,
-    zustand: pr.merged ? 'veroeffentlicht' : pr.state === 'closed' ? 'verworfen' : 'entwurf',
-    pruefung, vorschau, pruefungLink: lauf?.details_url ?? pr.html_url,
-  });
+  if (!lauf || lauf.status !== 'completed') return 'laeuft';
+  return lauf.conclusion === 'success' ? 'gruen' : 'rot';
 }
 
 async function prDateienWerte(gh: Github, n: number, branchRef: string) {
@@ -521,24 +500,44 @@ async function prDateienWerte(gh: Github, n: number, branchRef: string) {
   return werte;
 }
 
+// Änderung online stellen (Squash-Merge). Nur Formular-PRs, nur bei grüner Prüfung.
+// Liefert true, wenn gemergt wurde (oder schon gemergt war).
+async function onlineStellen(env: InternEnv, gh: Github, pr: any): Promise<boolean> {
+  if (!/^(termin|kursleitung)\//.test(pr.head.ref)) return false;
+  if (pr.merged_at) return true;
+  if (pr.state !== 'open' || (await pruefung(gh, pr.head.sha)) !== 'gruen') return false;
+  const werte = await prDateienWerte(gh, pr.number, pr.head.sha);
+  try {
+    await gh.api('Online stellen', `/pulls/${pr.number}/merge`, { method: 'PUT', body: { merge_method: 'squash', sha: pr.head.sha, commit_title: `${pr.title} (#${pr.number})` } });
+  } catch (e) {
+    // 405/409: gerade schon gemergt (Cron und Übersicht gleichzeitig), Konflikt oder Regel
+    if (e instanceof GithubFehler && [405, 409, 422].includes(e.status)) return false;
+    throw e;
+  }
+  // Bilder, die nur der alte Stand nutzte, aus R2 entfernen
+  await medienLoeschen(env, werte.filter((w) => w.alt && w.alt !== w.neu).map((w) => w.alt));
+  return true;
+}
+
+// Alle offenen Formular-Änderungen mit Marker online stellen, deren Prüfung grün ist (Cron und Übersicht)
+export async function automatischOnline(env: InternEnv): Promise<number> {
+  if (!env.GITHUB_TOKEN) return 0;
+  const gh = new Github(env.GITHUB_TOKEN, env.GITHUB_REPO || 'sysadmin-selbstgemacht/website');
+  const prs = await gh.api<any[]>('Änderungen lesen', '/pulls?state=open&per_page=100');
+  let n = 0;
+  for (const pr of prs) if (/^(termin|kursleitung)\//.test(pr.head.ref) && String(pr.body ?? '').includes(AUTO) && (await onlineStellen(env, gh, pr))) n++;
+  return n;
+}
+
 async function veroeffentlichen(request: Request, env: InternEnv, gh: Github): Promise<Response> {
   const b: any = await request.json().catch(() => null);
   const n = Number(b?.pr);
   if (!Number.isInteger(n) || n < 1) return fehler(400, 'pr');
   const pr = await gh.api<any>('PR lesen', `/pulls/${n}`);
-  if (!/^(termin|kursleitung)\//.test(pr.head.ref) || pr.state !== 'open') return fehler(409, 'Entwurf ist nicht mehr offen');
-  const runs = await gh.api<any>('Prüfung lesen', `/commits/${pr.head.sha}/check-runs?per_page=50`);
-  const lauf = (runs.check_runs ?? []).find((r: any) => /workers builds/i.test(r.name));
-  if (!lauf || lauf.status !== 'completed' || lauf.conclusion !== 'success') return fehler(409, 'Die Prüfung ist noch nicht grün');
-  const werte = await prDateienWerte(gh, n, pr.head.sha);
-  try {
-    await gh.api('Veröffentlichen', `/pulls/${n}/merge`, { method: 'PUT', body: { merge_method: 'squash', sha: pr.head.sha, commit_title: `${pr.title} (#${n})` } });
-  } catch (e) {
-    if (e instanceof GithubFehler && [405, 409, 422].includes(e.status)) return fehler(409, 'Veröffentlichen nicht möglich (Prüfung, Konflikt oder Regel). Bitte Matthias Bescheid geben.');
-    throw e;
-  }
-  // Bilder, die nur der alte Stand nutzte, aus R2 entfernen
-  await medienLoeschen(env, werte.filter((w) => w.alt && w.alt !== w.neu).map((w) => w.alt));
+  if (!/^(termin|kursleitung)\//.test(pr.head.ref) || pr.state !== 'open') return fehler(409, 'Diese Änderung ist nicht mehr offen');
+  const p = await pruefung(gh, pr.head.sha);
+  if (p !== 'gruen') return fehler(409, p === 'rot' ? 'Die Prüfung ist fehlgeschlagen. Bitte Matthias Bescheid geben.' : 'Die Prüfung läuft noch. Bitte in einer Minute noch einmal.');
+  if (!(await onlineStellen(env, gh, pr))) return fehler(409, 'Online stellen nicht möglich. Bitte Matthias Bescheid geben.');
   return json({ status: 'ok' });
 }
 
@@ -547,9 +546,9 @@ async function verwerfen(request: Request, env: InternEnv, gh: Github): Promise<
   const n = Number(b?.pr);
   if (!Number.isInteger(n) || n < 1) return fehler(400, 'pr');
   const pr = await gh.api<any>('PR lesen', `/pulls/${n}`);
-  if (!/^(termin|kursleitung)\//.test(pr.head.ref) || pr.state !== 'open') return fehler(409, 'Entwurf ist nicht mehr offen');
+  if (!/^(termin|kursleitung)\//.test(pr.head.ref) || pr.state !== 'open') return fehler(409, 'Diese Änderung ist schon online oder verworfen');
   const werte = await prDateienWerte(gh, n, pr.head.sha);
-  await gh.api('Entwurf schließen', `/pulls/${n}`, { method: 'PATCH', body: { state: 'closed' } });
+  await gh.api('Änderung schließen', `/pulls/${n}`, { method: 'PATCH', body: { state: 'closed' } });
   await gh.api('Branch löschen', `/git/refs/heads/${pr.head.ref}`, { method: 'DELETE' }).catch(() => {});
   // Bilder, die nur der Entwurf nutzte, aus R2 entfernen
   await medienLoeschen(env, werte.filter((w) => w.neu && w.neu !== w.alt).map((w) => w.neu));
@@ -578,13 +577,28 @@ async function eintragLesen(request: Request, gh: Github, art: 'termin' | 'kursl
   return json({ status: 'ok', id, quelle: ref === 'main' ? 'main' : 'entwurf', pr: pr?.number ?? null, daten, beschreibung: beschreibungText(text), leitungenEntwurf });
 }
 
+// Übersicht: Stand der Website (daten.json) plus alle Änderungen, die noch nicht auf der Website sind.
+// Zustände: 'pruefung' (wird geprüft), 'fehler' (Prüfung rot), 'entwurf' (älterer Entwurf ohne Marker),
+// 'unterwegs' (online gestellt, Website wird gerade neu gebaut). Grüne Änderungen mit Marker gehen hier gleich online.
 async function standLesen(request: Request, env: InternEnv, gh: Github): Promise<Response> {
-  const daten = await standMain(request, env);
-  const prs = await gh.api<any[]>('Entwürfe lesen', '/pulls?state=open&per_page=100');
-  const entwuerfe = prs
-    .filter((p) => /^(termin|kursleitung)\//.test(p.head.ref))
-    .map((p) => ({ pr: p.number, titel: p.title, branch: p.head.ref, art: p.head.ref.split('/')[0], id: p.head.ref.split('/').slice(1).join('/'), geaendert: p.updated_at }));
-  return json({ status: 'ok', ...daten, entwuerfe });
+  const daten: any = await standMain(request, env);
+  const gebaut = Date.parse(daten.stand ?? '') || 0;
+  const offen = (await gh.api<any[]>('Änderungen lesen', '/pulls?state=open&per_page=100')).filter((p) => /^(termin|kursleitung)\//.test(p.head.ref));
+  const zu = (await gh.api<any[]>('Letzte Änderungen lesen', '/pulls?state=closed&sort=updated&direction=desc&per_page=30'))
+    .filter((p) => /^(termin|kursleitung)\//.test(p.head.ref) && p.merged_at && Date.parse(p.merged_at) > gebaut);
+  const aenderungen: any[] = [];
+  const eintrag = (p: any, zustand: string) => ({
+    pr: p.number, titel: p.title, art: p.head.ref.split('/')[0], id: p.head.ref.split('/').slice(1).join('/'),
+    loeschen: /^(Termin|Kursleitung) löschen:/.test(p.title), zustand,
+  });
+  for (const p of offen) {
+    const auto = String(p.body ?? '').includes(AUTO);
+    const pr = await pruefung(gh, p.head.sha);
+    if (auto && pr === 'gruen' && (await onlineStellen(env, gh, p))) aenderungen.push(eintrag(p, 'unterwegs'));
+    else aenderungen.push(eintrag(p, pr === 'rot' ? 'fehler' : auto ? 'pruefung' : 'entwurf'));
+  }
+  for (const p of zu) if (!aenderungen.some((a) => a.pr === p.number)) aenderungen.push(eintrag(p, 'unterwegs'));
+  return json({ status: 'ok', ...daten, aenderungen });
 }
 
 // ---------- Einstieg ----------
@@ -629,7 +643,6 @@ export async function intern(request: Request, env: InternEnv): Promise<Response
     if (r === 'POST /api/intern/termin/loeschen') return await terminLoeschen(request, env, gh);
     if (r === 'POST /api/intern/kursleitung') return await leitungSpeichern(request, env, gh);
     if (r === 'POST /api/intern/kursleitung/loeschen') return await leitungLoeschen(request, env, gh);
-    if (r === 'GET /api/intern/status') return await status(request, gh, env.VORSCHAU_HOST || (url.hostname.endsWith('.workers.dev') ? url.hostname : ''));
     if (r === 'POST /api/intern/veroeffentlichen') return await veroeffentlichen(request, env, gh);
     if (r === 'POST /api/intern/verwerfen') return await verwerfen(request, env, gh);
     return fehler(404, 'not_found');
