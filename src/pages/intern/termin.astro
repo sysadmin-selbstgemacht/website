@@ -189,14 +189,19 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
         <button class="haupt" data-aktion="neu">+ Neuer Termin</button>
       </div>
 
-      <p class="hinweis">Gespeicherte Änderungen gehen automatisch online. Bis sie auf der Website stehen, dauert es etwa 5 Minuten; solange zeigt ein Etikett den Stand. Diese Seite aktualisiert sich selbst.</p>
+      <p class="hinweis">Gespeicherte Änderungen werden automatisch veröffentlicht. Bis sie auf der Website stehen, dauert es etwa 5 Minuten; solange zeigt ein Etikett den Stand. Diese Seite aktualisiert sich selbst.</p>
 
-      <div id="neu-block" hidden>
-        <h2>Neu, noch nicht auf der Website <span class="zahl" id="neu-zahl"></span></h2>
-        <ul class="liste entwurf-liste" id="neu-liste"></ul>
+      <div id="offen-block" hidden>
+        <h2>Noch nicht veröffentlicht <span class="zahl" id="offen-zahl"></span></h2>
+        <ul class="liste entwurf-liste" id="offen-liste"></ul>
       </div>
 
-      <h2>Kommende Termine <span class="zahl" id="kommend-zahl"></span></h2>
+      <div id="unterwegs-block" hidden>
+        <h2>Wird gerade veröffentlicht <span class="zahl" id="unterwegs-zahl"></span></h2>
+        <ul class="liste entwurf-liste" id="unterwegs-liste"></ul>
+      </div>
+
+      <h2>Veröffentlichte Termine <span class="zahl" id="kommend-zahl"></span></h2>
       <input type="search" id="suche" class="suche" placeholder="Termin suchen (Titel oder Kursleitung)" aria-label="Termine durchsuchen" />
       <ul class="liste" id="kommend"></ul>
       <p class="leise" id="kommend-leer" hidden>Keine kommenden Termine.</p>
@@ -331,7 +336,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
 
         <div class="unten">
           <button type="button" data-aktion="vorschau">Vorschau ansehen</button>
-          <button type="submit" class="haupt" id="speichern">Speichern und online stellen</button>
+          <button type="submit" class="haupt" id="speichern">Speichern und veröffentlichen</button>
           <button type="button" data-aktion="zurueck">Abbrechen</button>
         </div>
       </form>
@@ -343,7 +348,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       <form id="leitung" novalidate>
         <div data-leitung-felder=""></div>
         <div class="unten">
-          <button type="submit" class="haupt">Speichern und online stellen</button>
+          <button type="submit" class="haupt">Speichern und veröffentlichen</button>
           <button type="button" data-aktion="zurueck">Abbrechen</button>
         </div>
       </form>
@@ -355,7 +360,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
   <dialog id="vorschau" aria-labelledby="vorschau-titel">
     <div class="vs-kopf"><h2 id="vorschau-titel">Vorschau</h2><button type="button" data-vs="zu">Schließen</button></div>
     <div id="vorschau-inhalt"></div>
-    <div class="zs-knoepfe"><button type="button" class="haupt" data-vs="speichern">Speichern und online stellen</button><button type="button" data-vs="zu">Weiter bearbeiten</button></div>
+    <div class="zs-knoepfe"><button type="button" class="haupt" data-vs="speichern">Speichern und veröffentlichen</button><button type="button" data-vs="zu">Weiter bearbeiten</button></div>
   </dialog>
 
   <!-- Bildausschnitt wählen (Rückmeldung 05.12.): verschieben und zoomen, gespeichert wird nur der Ausschnitt 16:9 -->
@@ -430,10 +435,10 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
     // Etikett und Knöpfe für eine Änderung, die noch nicht auf der Website ist
     const ETIKETT: Record<Aenderung['zustand'], [string, string, string]> = {
       // [Etikett, Etikett beim Löschen, Farbe]
-      pruefung: ['wird online gestellt', 'wird gelöscht', 'gelb'],
+      pruefung: ['wird veröffentlicht', 'wird gelöscht', 'gelb'],
       unterwegs: ['gleich auf der Website', 'wird gelöscht', 'gelb'],
-      fehler: ['Fehler – nicht online', 'Löschen fehlgeschlagen', 'rot'],
-      entwurf: ['nicht online', 'Löschen nicht online', ''],
+      fehler: ['Fehler – nicht veröffentlicht', 'Löschen fehlgeschlagen', 'rot'],
+      entwurf: ['nicht veröffentlicht', 'Löschen nicht veröffentlicht', ''],
     };
     function etikett(a?: Aenderung) {
       if (!a) return '';
@@ -442,7 +447,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
     }
     function aenderungKnoepfe(a: Aenderung) {
       // Ältere Entwürfe (vor der Umstellung) und Fehler: selbst entscheiden
-      if (a.zustand === 'entwurf') return `<button class="klein haupt" data-aktion="online" data-pr="${a.pr}" data-titel="${esc(a.titel)}">Online stellen</button>
+      if (a.zustand === 'entwurf') return `<button class="klein haupt" data-aktion="online" data-pr="${a.pr}" data-titel="${esc(a.titel)}">Veröffentlichen</button>
         <button class="klein gefahr" data-aktion="verwerfen-liste" data-pr="${a.pr}" data-titel="${esc(a.titel)}">Verwerfen</button>`;
       if (a.zustand === 'fehler') return `<button class="klein gefahr" data-aktion="verwerfen-liste" data-pr="${a.pr}" data-titel="${esc(a.titel)}">Änderung verwerfen</button>`;
       return '';
@@ -452,16 +457,22 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
     function zeichnen() {
       const bekannt = new Set([...stand.termine.map((t) => 'termin/' + t.id), ...stand.kursleitungen.map((l) => 'kursleitung/' + l.id)]);
       const neu = stand.aenderungen.filter((a) => !bekannt.has(`${a.art}/${a.id}`));
-      $('#neu-block').hidden = !neu.length;
-      $('#neu-zahl').textContent = String(neu.length);
-      $('#neu-liste').innerHTML = neu.map((a) => `<li>${daumen()}
+      const neuZeile = (a: Aenderung) => `<li>${daumen()}
           <div><div>${etikett(a)}</div>
           <div class="eintrag-titel">${esc(a.titel.replace(/^(Termin|Kursleitung)( löschen)?: /, ''))}</div>
           ${a.zustand === 'fehler' ? '<div class="eintrag-meta">Die Prüfung ist fehlgeschlagen. Bitte Matthias Bescheid geben.</div>' : ''}</div>
           <div class="aktionen">
             ${a.loeschen ? '' : `<button class="klein" data-aktion="${a.art === 'termin' ? 'bearbeiten' : 'leitung-bearbeiten'}" data-id="${esc(a.id)}">Bearbeiten</button>`}
             ${aenderungKnoepfe(a)}
-          </div></li>`).join('');
+          </div></li>`;
+      // Neue Einträge nach Stand: noch nicht veröffentlicht (älterer Entwurf, Fehler) und wird gerade veröffentlicht
+      const unterwegs = neu.filter((a) => a.zustand === 'pruefung' || a.zustand === 'unterwegs');
+      const offen = neu.filter((a) => !unterwegs.includes(a));
+      for (const [k, l] of [['offen', offen], ['unterwegs', unterwegs]] as const) {
+        $(`#${k}-block`).hidden = !l.length;
+        $(`#${k}-zahl`).textContent = String(l.length);
+        $(`#${k}-liste`).innerHTML = l.map(neuZeile).join('');
+      }
       // Solange etwas unterwegs ist, die Übersicht leise aktualisieren
       if (poll) clearTimeout(poll);
       poll = stand.aenderungen.some((a) => a.zustand === 'pruefung' || a.zustand === 'unterwegs') ? window.setTimeout(aktualisieren, 20000) : undefined;
@@ -864,7 +875,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
         const r = await api('/api/intern/termin', body);
         if (!r.ok) { r.felder ? fehlerZeigen(r.felder) : melde('Speichern fehlgeschlagen: ' + (r.message ?? r.status), 'rot'); return; }
         await laden();
-        melde(`Gespeichert: „${body.felder.titel}“. Geht automatisch online und ist in etwa 5 Minuten auf der Website.`, 'gruen');
+        melde(`Gespeichert: „${body.felder.titel}“. Wird automatisch veröffentlicht und ist in etwa 5 Minuten auf der Website.`, 'gruen');
       } finally { knopf.disabled = false; }
     }
 
@@ -900,7 +911,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       const r = await api('/api/intern/kursleitung', { id: leitungBearbeiten.id, felder: leitungWerte(box), foto: leitungFoto ? { gross: leitungFoto.gross, klein: leitungFoto.klein } : undefined });
       if (!r.ok) { r.felder ? fehlerZeigen(r.felder, box) : melde('Speichern fehlgeschlagen: ' + (r.message ?? r.status), 'rot'); return; }
       await laden();
-      melde(`Gespeichert: „${leitungWerte(box).name}“. Geht automatisch online und ist in etwa 5 Minuten auf der Website.`, 'gruen');
+      melde(`Gespeichert: „${leitungWerte(box).name}“. Wird automatisch veröffentlicht und ist in etwa 5 Minuten auf der Website.`, 'gruen');
     }
 
     // ---------- Vorschau im Formular ----------
@@ -997,12 +1008,12 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
             return melde('Änderung verworfen.', 'gruen');
           }
           case 'online': {
-            if (!confirm(`„${b.dataset.titel}“ jetzt online stellen? In etwa 5 Minuten ist es auf der Website.`)) return;
+            if (!confirm(`„${b.dataset.titel}“ jetzt veröffentlichen? In etwa 5 Minuten ist es auf der Website.`)) return;
             b.setAttribute('disabled', '');
             const r = await api('/api/intern/veroeffentlichen', { pr: Number(b.dataset.pr) });
-            if (!r.ok) { b.removeAttribute('disabled'); return melde(r.message ?? 'Online stellen fehlgeschlagen', 'rot'); }
+            if (!r.ok) { b.removeAttribute('disabled'); return melde(r.message ?? 'Veröffentlichen fehlgeschlagen', 'rot'); }
             await laden();
-            return melde('Wird online gestellt. In etwa 5 Minuten ist es auf der Website.', 'gruen');
+            return melde('Wird veröffentlicht. In etwa 5 Minuten ist es auf der Website.', 'gruen');
           }
           case 'leitung-loeschen': {
             const l = stand.kursleitungen.find((x) => x.id === id)!;
