@@ -1,5 +1,5 @@
 // Kleiner GitHub-REST-Client für das Termin-Formular (GraphQL wird bewusst nicht genutzt).
-// Token: fein granulares Token nur für dieses Repo (Secret GITHUB_TOKEN, siehe docs/termin-formular.md).
+// Token: fein granulares Token nur für dieses Repo (Secret GITHUB_TOKEN, siehe Betriebsdoku: termin-formular.md).
 
 export class GithubFehler extends Error {
   constructor(public status: number, public antwort: string, public schritt: string) {

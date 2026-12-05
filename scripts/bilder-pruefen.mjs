@@ -16,7 +16,7 @@ const ERLAUBT = new Set(['.webp', '.jpg', '.jpeg', '.png', '.avif']);
 const BILD = new Set([...ERLAUBT, '.heic', '.heif', '.tif', '.tiff', '.bmp', '.gif', '.raw', '.cr2', '.nef', '.dng']);
 const AUSNAHMEN = new Set(['public/favicon.svg']); // SVG ist kein Foto
 // Kursbilder und Fotos der Kursleitungen gehören nach Cloudflare R2, nie ins öffentliche Repo
-// (echtes Löschen, nichts in der Git-Historie; docs/termin-formular.md).
+// (echtes Löschen, nichts in der Git-Historie; Betriebsdoku: termin-formular.md).
 const NUR_R2 = ['src/content/termine', 'src/content/kursleitungen'];
 
 async function* dateien(dir) {
