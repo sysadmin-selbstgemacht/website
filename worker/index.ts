@@ -2,11 +2,8 @@
 //
 // Liefert die statische Seite aus (ASSETS) und beantwortet nur /api/*.
 //   GET  /api/anfrage/challenge  – ALTCHA-Aufgabe ausstellen
-//   POST /api/anfrage/pruefen    – nur Lösung prüfen (Messseite /test/altcha/)
 //   POST /api/anfrage            – Anfrage prüfen und verschicken (derzeit TROCKENLAUF)
 //   GET  /api/verfuegbarkeit     – belegte Nächte des Hauses aus 3RPMS (worker/verfuegbarkeit.ts)
-//   GET  /api/test/smtp          – VORÜBERGEHEND: Erreichbarkeit des all-inkl-Mailservers
-//   GET  /api/test/smtp-anmeldung – VORÜBERGEHEND: Anmeldung am Postfach prüfen, verschickt nichts
 //   /intern/*, /api/intern/*       – Termin-Formular, nur nach Anmeldung (worker/intern.ts)
 //   GET  /medien/video/*           – Videos aus R2, nur eingetragene (worker/video.ts, src/lib/videos.ts)
 //   GET  /medien/*                 – Bilder zu Terminen und Kursleitungen aus R2 (worker/intern.ts)
@@ -14,12 +11,11 @@
 // Spamschutz nach Leitfaden (docs/formular.md), Reihenfolge:
 //   1 verstecktes Feld → 2 Zeitprüfung → 3 Rate Limit → 4 Rechenaufgabe → 5 Feldprüfung
 //
-// Vor dem Go-live: Secret ALTCHA_SECRET setzen, Test-Rückfall und /api/test/* entfernen,
-// Fehlermeldungen kürzen (siehe docs/go-live.md).
+// Vor dem Go-live: Secret ALTCHA_SECRET setzen (sonst gilt der Test-Rückfall, siehe docs/go-live.md).
+// Testschnittstellen /api/test/* und /api/anfrage/pruefen sind seit 05.12.2026 entfernt.
 
 import { createChallenge, verifySolution, randomInt } from 'altcha-lib';
 import { deriveKey } from 'altcha-lib/algorithms/web/pbkdf2';
-import { connect } from 'cloudflare:sockets';
 import { sende, SmtpFehler, type SmtpZugang } from './smtp';
 import { intern, medien, automatischOnline, type InternEnv } from './intern';
 import { video } from './video';
@@ -221,37 +217,13 @@ async function anfrage(request: Request, env: Env): Promise<Response> {
   }
 }
 
-// ---------- VORÜBERGEHEND: Erreichbarkeit all-inkl SMTP ----------
-async function smtpTest(): Promise<Response> {
-  const host = 'w0129234.kasserver.com';
-  const ergebnis: Record<string, unknown> = { host };
-  const lesen = async (reader: ReadableStreamDefaultReader<Uint8Array>) => {
-    const t = setTimeout(() => reader.cancel().catch(() => {}), 8000);
-    try { const { value } = await reader.read(); return value ? new TextDecoder().decode(value).trim() : '(leer)'; }
-    finally { clearTimeout(t); }
-  };
-  for (const [port, art] of [[465, 'on'], [587, 'starttls']] as const) {
-    const t0 = Date.now();
-    try {
-      const s = connect({ hostname: host, port }, { secureTransport: art, allowHalfOpen: false });
-      const gruss = await lesen(s.readable.getReader());
-      ergebnis[`port${port}`] = { ok: gruss.startsWith('220'), gruss: gruss.slice(0, 120), ms: Date.now() - t0 };
-      await s.close();
-    } catch (e) {
-      ergebnis[`port${port}`] = { ok: false, fehler: String(e), ms: Date.now() - t0 };
-    }
-  }
-  return json(ergebnis);
-}
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
       return await bearbeiten(request, env);
     } catch (e) {
       console.error(e);
-      // Vorschau-Stufe: Fehler sichtbar. Vor dem Go-live auf allgemeine Meldung kürzen.
-      return json({ status: 'error', message: 'intern', detail: String(e) }, 500);
+      return json({ status: 'error', message: 'intern' }, 500);
     }
   },
   // Jede Minute: gespeicherte Änderungen aus dem Termin-Formular online stellen, sobald ihre Prüfung grün ist
@@ -278,35 +250,12 @@ async function bearbeiten(request: Request, env: Env): Promise<Response> {
       hmacSignatureSecret: s.sig,
       hmacKeySignatureSecret: s.key,
     });
-    return json({ ...challenge, _messung: { testSchluessel: s.test } });
+    return json(challenge);
   }
 
   if (url.pathname === '/api/anfrage' && request.method === 'POST') return anfrage(request, env);
 
   if (url.pathname === '/api/verfuegbarkeit' && request.method === 'GET') return verfuegbarkeit(env);
-
-  if (url.pathname === '/api/anfrage/pruefen' && request.method === 'POST') {
-    let body: any;
-    try { body = await request.json(); } catch { return json({ status: 'error', message: 'invalid_json' }, 400); }
-    return (await altchaGueltig(env, body?.altcha))
-      ? json({ status: 'ok', _messung: { serverMs: 0 } })
-      : json({ status: 'error', message: 'verification_failed', _messung: { serverMs: 0 } }, 403);
-  }
-
-  if (url.pathname === '/api/test/smtp' && request.method === 'GET') return smtpTest();
-
-  // VORÜBERGEHEND: Anmeldung prüfen. Ohne hinterlegte Zugangsdaten mit absichtlich falschen
-  // (erwartet: Ablehnung 535). Verschickt nie etwas, gibt keine Zugangsdaten aus.
-  if (url.pathname === '/api/test/smtp-anmeldung' && request.method === 'GET') {
-    const echt = zugang(env);
-    const z = echt ?? { host: env.SMTP_HOST || 'w0129234.kasserver.com', port: Number(env.SMTP_PORT || 465), tls: 'on' as const, benutzer: 'test-ungueltig', passwort: 'test-ungueltig' };
-    try {
-      const p = await sende(z, null, { nurAnmelden: true });
-      return json({ zugangsdaten: echt ? 'hinterlegt' : 'Test (falsch)', ergebnis: 'Anmeldung erfolgreich', protokoll: p });
-    } catch (e) {
-      return json({ zugangsdaten: echt ? 'hinterlegt' : 'Test (falsch)', ergebnis: 'abgelehnt', schritt: e instanceof SmtpFehler ? e.schritt : 'unbekannt', antwort: e instanceof SmtpFehler ? e.antwort : String(e) });
-    }
-  }
 
   if (url.pathname.startsWith('/api/')) return json({ status: 'error', message: 'not_found' }, 404);
   return env.ASSETS.fetch(request);
