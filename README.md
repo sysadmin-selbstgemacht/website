@@ -43,17 +43,8 @@ npm run dev     # lokale Vorschau
 npm run build   # erzeugt dist/
 ```
 
-## Konten
+## Doku
 
-Alle Konten gehören SELBSTGEMACHT und laufen über `systeme@selbst-gemacht.eu`.
-Details, Zuständigkeiten und Übergabe: `docs/betrieb.md`.
+Betriebs- und Projektdoku (Konten, Zuständigkeiten, Zugangsschutz, Go-live, Formulare, Rechtstexte) liegt **nicht** in diesem öffentlichen Repo, sondern beim Projekt (Ordner `betrieb_doku`). Zugang über den Pflegepartner.
 
-## Weitere Doku
-
-- `docs/betrieb.md` – Konten, Zuständigkeiten, Regeln für DNS
-- `docs/termine.md` – Aufbau eines Termin-Eintrags und einer Kursleitung
-- `docs/termin-formular.md` – Termin-Formular: Ablauf, Einrichtung (R2, Token, Access)
-- `docs/formular.md` – Anfrageformular und Spamschutz
-- `docs/go-live.md` – Drehbuch für die Umstellung
-- `docs/weiterleitungen.md` – alte Adressen der WordPress-Seite
-- `docs/rechtstexte.md` – Stand Impressum und Datenschutz
+Code-Kommentare verweisen mit „Betriebsdoku: …“ auf die Datei dort.

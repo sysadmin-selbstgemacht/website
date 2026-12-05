@@ -10,7 +10,7 @@
 // beim Abruf der Übersicht und jede Minute per Cron (scheduled). Kein Klick auf „Veröffentlichen“ mehr.
 // Pull Requests des Formulars tragen dafür den Marker AUTO im Text. Ältere ohne Marker bleiben Entwürfe,
 // bis sie jemand im Formular online stellt oder verwirft.
-// Bilder liegen in R2 (Binding MEDIEN), nie im Repo. Siehe docs/termin-formular.md.
+// Bilder liegen in R2 (Binding MEDIEN), nie im Repo. Siehe Betriebsdoku: termin-formular.md.
 //
 //   GET  /medien/<schlüssel>/<klein|gross>   öffentlich: Bild aus R2
 //   GET  /api/intern/stand                    Termine und Kursleitungen auf main, offene Entwürfe

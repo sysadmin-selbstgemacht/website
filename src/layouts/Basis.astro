@@ -29,7 +29,7 @@ const STANDARD_BILD = '/teilen/selbstgemacht-haus.jpg';
 const bild = ('bild' in angaben ? (angaben.bild as string | undefined) : undefined) ?? STANDARD_BILD;
 
 // Bis zum Go-live wird keine Seite indexiert.
-// Beim Go-live auf false setzen (siehe docs/go-live.md).
+// Beim Go-live auf false setzen (siehe Betriebsdoku: go-live.md).
 const NOINDEX = true;
 const seitentitel = angaben.titel;
 const kanonisch = new URL(Astro.url.pathname, Astro.site);

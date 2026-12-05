@@ -8,10 +8,10 @@
 //   GET  /medien/video/*           – Videos aus R2, nur eingetragene (worker/video.ts, src/lib/videos.ts)
 //   GET  /medien/*                 – Bilder zu Terminen und Kursleitungen aus R2 (worker/intern.ts)
 //
-// Spamschutz nach Leitfaden (docs/formular.md), Reihenfolge:
+// Spamschutz nach Leitfaden (Betriebsdoku: formular.md), Reihenfolge:
 //   1 verstecktes Feld → 2 Zeitprüfung → 3 Rate Limit → 4 Rechenaufgabe → 5 Feldprüfung
 //
-// Vor dem Go-live: Secret ALTCHA_SECRET setzen (sonst gilt der Test-Rückfall, siehe docs/go-live.md).
+// Vor dem Go-live: Secret ALTCHA_SECRET setzen (sonst gilt der Test-Rückfall, siehe Betriebsdoku: go-live.md).
 // Testschnittstellen /api/test/* und /api/anfrage/pruefen sind seit 05.12.2026 entfernt.
 
 import { createChallenge, verifySolution, randomInt } from 'altcha-lib';
