@@ -35,6 +35,13 @@ export function verpflegungZusatz(v: Verpflegung): string {
 }
 // Übernachtung und Verpflegung: fester Steuerhinweis (Entscheidung 20.11.)
 export const PREIS_AB_UST = 'inkl. 7 % USt';
+/** Kurspreis komplett (Rückmeldung 05.12.): ein Gesamtpreis für Kurs, Übernachtung und Verpflegung, an die Kursleitung zu zahlen */
+export const KURSPREIS_UST = 'inkl. MwSt.';
+/** „Kurs, Übernachtung und Verpflegung“ – je nachdem, was der Termin umfasst */
+export function kurspreisUmfang(t: { uebernachtung: boolean; verpflegung: string }): string {
+  const teile = ['Kurs', t.uebernachtung && 'Übernachtung', t.verpflegung !== 'keine' && 'Verpflegung'].filter(Boolean) as string[];
+  return teile.length === 1 ? teile[0] : `${teile.slice(0, -1).join(', ')} und ${teile.at(-1)}`;
+}
 
 // Umsatzsteuer auf die Kursgebühr (offene Fragen 1.13)
 export const UST_WERTE = [0, 7, 19] as const;

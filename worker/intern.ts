@@ -227,10 +227,14 @@ function pruefeTermin(f: any, stand: Stand, neueNamen: Map<string, string>) {
   const uebernachtung = f.uebernachtung === true;
   const verpflegung = String(f.verpflegung ?? '');
   if (!(VERPFLEGUNG_WERTE as string[]).includes(verpflegung)) e.verpflegung = 'Verpflegung auswählen';
-  const preis_ab = zahl(f.preis_ab);
-  if (preis_ab !== undefined && (Number.isNaN(preis_ab) || preis_ab < 0 || preis_ab > T.preisMax)) e.preis_ab = 'Preis prüfen';
+  const komplett = f.preisart === 'komplett';
+  const kurspreis_komplett = komplett ? zahl(f.kurspreis_komplett) : undefined;
+  if (komplett && (kurspreis_komplett === undefined || Number.isNaN(kurspreis_komplett) || kurspreis_komplett < 0 || kurspreis_komplett > T.preisMax)) e.kurspreis_komplett = 'Kurspreis komplett fehlt oder ist ungültig';
+  const preis_ab = komplett ? undefined : zahl(f.preis_ab);
+  if (komplett) { /* Einzelpreise entfallen */ }
+  else if (preis_ab !== undefined && (Number.isNaN(preis_ab) || preis_ab < 0 || preis_ab > T.preisMax)) e.preis_ab = 'Preis prüfen';
   else if (preis_ab === undefined && (uebernachtung || verpflegung !== 'keine')) e.preis_ab = 'Preis für Übernachtung und Verpflegung fehlt';
-  const kursgebuehr = zahl(f.kursgebuehr);
+  const kursgebuehr = komplett ? undefined : zahl(f.kursgebuehr);
   if (kursgebuehr !== undefined && (Number.isNaN(kursgebuehr) || kursgebuehr < 0 || kursgebuehr > T.preisMax)) e.kursgebuehr = 'Kursgebühr prüfen';
   const ust = f.ust === '' || f.ust === undefined || f.ust === null ? undefined : Number(f.ust);
   if (kursgebuehr !== undefined && !(UST_WERTE as readonly number[]).includes(ust as number)) e.ust = 'Umsatzsteuer auswählen';
@@ -240,7 +244,7 @@ function pruefeTermin(f: any, stand: Stand, neueNamen: Map<string, string>) {
     daten: {
       titel, leitung, beginn, ende, uhrzeit_beginn: ub, uhrzeit_ende: ue, eigener_termin,
       anmeldung_web: anmeldung_web || undefined, kurzbeschreibung, bild_alt, bild_nachweis: bild_nachweis || undefined,
-      uebernachtung, verpflegung, preis_ab, kursgebuehr, ust: kursgebuehr !== undefined ? ust : undefined,
+      uebernachtung, verpflegung, preis_ab, kursgebuehr, ust: kursgebuehr !== undefined ? ust : undefined, kurspreis_komplett,
     } as Record<string, Wert | undefined>,
     text: beschreibungMarkdown(beschreibung),
   };

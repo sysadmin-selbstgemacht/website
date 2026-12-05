@@ -54,11 +54,15 @@ const termine = defineCollection({
         // Übernachtung und Verpflegung ab … € pro Person für den gesamten Aufenthalt
         preis_ab: z.number().min(0).max(T.preisMax).optional(),
         kursgebuehr: z.number().min(0).max(T.preisMax).optional(),
+        kurspreis_komplett: z.number().min(0).max(T.preisMax).optional(),
         ust: z.union(UST_WERTE.map((u) => z.literal(u)) as [z.ZodLiteral<0>, z.ZodLiteral<7>, z.ZodLiteral<19>]).optional(),
       })
       .refine((t) => t.ende >= t.beginn, { message: 'ende liegt vor beginn' })
       .refine((t) => t.kursgebuehr === undefined || t.ust !== undefined, { message: 'kursgebuehr braucht ust (0, 7 oder 19)' })
-      .refine((t) => t.preis_ab !== undefined || (!t.uebernachtung && t.verpflegung === 'keine'), {
+      .refine((t) => t.kurspreis_komplett === undefined || (t.preis_ab === undefined && t.kursgebuehr === undefined), {
+        message: 'kurspreis_komplett schließt preis_ab und kursgebuehr aus',
+      })
+      .refine((t) => t.preis_ab !== undefined || t.kurspreis_komplett !== undefined || (!t.uebernachtung && t.verpflegung === 'keine'), {
         message: 'preis_ab fehlt (nur ohne Übernachtung und ohne Verpflegung entbehrlich)',
       }),
 });

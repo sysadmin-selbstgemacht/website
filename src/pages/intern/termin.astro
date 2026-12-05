@@ -143,6 +143,15 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
     #laden { margin-top: 2rem; }
     [hidden] { display: none !important; }
     @media (max-width: 30rem) { .zwei { grid-template-columns: 1fr; } .kopf .titel small { display: none; } }
+    #zuschnitt { border: 0; border-radius: var(--radius-md); padding: 1.25rem; width: min(760px, calc(100vw - 2rem)); box-shadow: 0 10px 40px rgb(0 0 0 / .3); }
+    #zuschnitt::backdrop { background: rgb(0 0 0 / .55); }
+    #zuschnitt h2 { margin: 0 0 .5rem; font-size: 1.2rem; font-weight: 500; }
+    .zs-rahmen { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--n200); border-radius: var(--radius-md); overflow: hidden; margin: .75rem 0; touch-action: none; cursor: grab; }
+    .zs-rahmen:active { cursor: grabbing; }
+    .zs-rahmen canvas { width: 100%; height: 100%; display: block; }
+    .zs-zoom { display: flex; align-items: center; gap: .75rem; }
+    .zs-zoom input { flex: 1; }
+    .zs-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
   </style>
 </head>
 <body>
@@ -254,7 +263,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
           <label class="haken" id="l-bild-kopie" hidden><input type="radio" name="bildart" value="kopie" /><span>Bild der Vorlage übernehmen</span></label>
           <label class="haken"><input type="radio" name="bildart" value="neu" /><span>Neues Bild hochladen</span></label>
           <label id="l-bilddatei" hidden><span>Bilddatei</span><input type="file" id="bilddatei" accept="image/*" />
-            <span class="hinweis">Wird automatisch auf 16:9 zugeschnitten (Mitte) und verkleinert.</span></label>
+            <span class="hinweis">Nach der Auswahl legen Sie den Ausschnitt (16:9) fest: verschieben und zoomen. Das Bild wird danach verkleinert.</span></label>
           <label class="haken"><input type="radio" name="bildart" value="hausbild" /><span>Bild aus dem Haus verwenden (wenn kein Kursbild vorliegt)</span></label>
           <div id="hausbilder" class="hausbilder" hidden></div>
           <span class="fehler" data-fehler="bild"></span>
@@ -281,9 +290,20 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
             <span class="hinweis">Auf der Seite steht dazu: „Glutenfrei und laktosefrei auf Wunsch.“ (bei vegan: „Glutenfrei auf Wunsch.“)</span>
             <span class="fehler" data-fehler="verpflegung"></span>
           </label>
+          <div class="pflicht feld-wahl">
+            <span>Preisangabe</span>
+            <div class="wahl">
+              <label class="haken"><input type="radio" name="preisart" value="getrennt" checked /><span>getrennt: Kursgebühr und Übernachtung/Verpflegung</span></label>
+              <label class="haken"><input type="radio" name="preisart" value="komplett" /><span>Kurspreis komplett (alles inklusive)</span></label>
+            </div>
+          </div>
+          <label id="l-komplett" hidden><span>Kurspreis komplett (€ pro Person, inkl. MwSt.)</span>
+            <input id="kurspreis_komplett" name="kurspreis_komplett" inputmode="decimal" placeholder="z. B. 890" />
+            <span class="hinweis">Umfasst Kurs, Übernachtung und Verpflegung. Die Teilnehmenden zahlen an die Kursleitung; Kost und Logis rechnet das Haus mit der Kursleitung ab.</span>
+            <span class="fehler" data-fehler="kurspreis_komplett"></span></label>
           <label id="l-preis"><span>Übernachtung und Verpflegung ab (€ pro Person, gesamter Aufenthalt, inkl. 7 % USt)</span>
             <input id="preis_ab" name="preis_ab" inputmode="decimal" placeholder="z. B. 480" /><span class="fehler" data-fehler="preis_ab"></span></label>
-          <div class="zwei">
+          <div class="zwei" id="l-getrennt">
             <label><span>Kursgebühr (€) <span class="hinweis">(optional)</span></span><input id="kursgebuehr" name="kursgebuehr" inputmode="decimal" placeholder="z. B. 390" /><span class="fehler" data-fehler="kursgebuehr"></span></label>
             <label id="l-ust"><span>Umsatzsteuer</span>
               <select id="ust" name="ust"><option value="">bitte wählen</option>{UST_WERTE.map((u) => <option value={String(u)}>{u} % – {ustText(u)}</option>)}</select>
@@ -331,6 +351,19 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       </div>
     </section>
   </main>
+
+  <!-- Bildausschnitt wählen (Rückmeldung 05.12.): verschieben und zoomen, gespeichert wird nur der Ausschnitt 16:9 -->
+  <dialog id="zuschnitt" aria-labelledby="zuschnitt-titel">
+    <h2 id="zuschnitt-titel">Bildausschnitt wählen</h2>
+    <p class="hinweis">Bild mit der Maus oder dem Finger verschieben. Mit dem Regler (oder dem Mausrad) hinein- und herauszoomen. Gespeichert wird nur, was im Rahmen zu sehen ist.</p>
+    <div class="zs-rahmen"><canvas id="zs-bild"></canvas></div>
+    <label class="zs-zoom"><span>Zoom</span><input type="range" id="zs-zoom" min="1" max="3" step="0.01" value="1" /></label>
+    <div class="zs-knoepfe">
+      <button type="button" class="haupt" data-zs="ok">Ausschnitt übernehmen</button>
+      <button type="button" data-zs="mitte">Zurücksetzen</button>
+      <button type="button" data-zs="abbrechen">Abbrechen</button>
+    </div>
+  </dialog>
 
   <script>
     import { GRENZEN_TERMIN as T, GRENZEN_LEITUNG as L, MEDIEN_GROESSEN, MEDIEN_MAX_BYTES, beschreibungText, naechte } from '../../lib/termin-felder';
@@ -448,14 +481,75 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
     }
 
     // ---------- Bilder ----------
+    // Bildausschnitt im Dialog wählen: liefert den Ausschnitt 16:9 in Pixeln des Originals (null = abgebrochen).
+    // Zoom ist so begrenzt, dass der Ausschnitt mindestens 640 Pixel breit bleibt.
+    function ausschnittWaehlen(bmp: ImageBitmap): Promise<{ sx: number; sy: number; sw: number; sh: number } | null> {
+      const dlg = $<HTMLDialogElement>('#zuschnitt');
+      const cv = $<HTMLCanvasElement>('#zs-bild');
+      const zoom = $<HTMLInputElement>('#zs-zoom');
+      const rahmen = cv.parentElement!;
+      const W = bmp.width, H = bmp.height;
+      // Ausschnitt bei Zoom 1: größtmöglicher 16:9-Ausschnitt
+      const basisW = Math.min(W, (H * 16) / 9);
+      const maxZoom = Math.max(1, Math.min(4, basisW / 640));
+      zoom.max = String(maxZoom); zoom.value = '1'; zoom.disabled = maxZoom <= 1.01;
+      let z = 1, cx = W / 2, cy = H / 2; // Mittelpunkt des Ausschnitts im Original
+      const groesse = () => { const sw = basisW / z; return { sw, sh: (sw * 9) / 16 }; };
+      const begrenzen = () => {
+        const { sw, sh } = groesse();
+        cx = Math.min(Math.max(cx, sw / 2), W - sw / 2);
+        cy = Math.min(Math.max(cy, sh / 2), H - sh / 2);
+      };
+      const zeichne = () => {
+        begrenzen();
+        const r = rahmen.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+        const { sw, sh } = groesse();
+        const g = cv.getContext('2d')!;
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(bmp, cx - sw / 2, cy - sh / 2, sw, sh, 0, 0, cv.width, cv.height);
+      };
+      let zieh: { x: number; y: number; cx: number; cy: number } | null = null;
+      const runter = (e: PointerEvent) => { rahmen.setPointerCapture(e.pointerId); zieh = { x: e.clientX, y: e.clientY, cx, cy }; };
+      const bewegen = (e: PointerEvent) => {
+        if (!zieh) return;
+        const faktor = groesse().sw / rahmen.getBoundingClientRect().width; // Originalpixel je Bildschirmpixel
+        cx = zieh.cx - (e.clientX - zieh.x) * faktor; cy = zieh.cy - (e.clientY - zieh.y) * faktor; zeichne();
+      };
+      const hoch = () => { zieh = null; };
+      const rad = (e: WheelEvent) => { e.preventDefault(); z = Math.min(maxZoom, Math.max(1, z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); zoom.value = String(z); zeichne(); };
+      const regler = () => { z = Number(zoom.value); zeichne(); };
+      return new Promise((fertig) => {
+        const ende = (wert: { sx: number; sy: number; sw: number; sh: number } | null) => {
+          rahmen.removeEventListener('pointerdown', runter); rahmen.removeEventListener('pointermove', bewegen);
+          rahmen.removeEventListener('pointerup', hoch); rahmen.removeEventListener('pointercancel', hoch);
+          rahmen.removeEventListener('wheel', rad); zoom.removeEventListener('input', regler);
+          dlg.removeEventListener('click', klick); dlg.removeEventListener('cancel', abbruch);
+          dlg.close(); fertig(wert);
+        };
+        const klick = (e: Event) => {
+          const a = (e.target as HTMLElement).closest<HTMLElement>('[data-zs]')?.dataset.zs;
+          if (a === 'ok') { const { sw, sh } = groesse(); ende({ sx: Math.round(cx - sw / 2), sy: Math.round(cy - sh / 2), sw: Math.round(sw), sh: Math.round(sh) }); }
+          else if (a === 'abbrechen') ende(null);
+          else if (a === 'mitte') { z = 1; cx = W / 2; cy = H / 2; zoom.value = '1'; zeichne(); }
+        };
+        const abbruch = (e: Event) => { e.preventDefault(); ende(null); };
+        rahmen.addEventListener('pointerdown', runter); rahmen.addEventListener('pointermove', bewegen);
+        rahmen.addEventListener('pointerup', hoch); rahmen.addEventListener('pointercancel', hoch);
+        rahmen.addEventListener('wheel', rad, { passive: false }); zoom.addEventListener('input', regler);
+        dlg.addEventListener('click', klick); dlg.addEventListener('cancel', abbruch);
+        dlg.showModal(); requestAnimationFrame(zeichne);
+      });
+    }
+
     async function verkleinern(datei: File): Promise<Bildteile> {
       const bmp = await createImageBitmap(datei, { imageOrientation: 'from-image' } as ImageBitmapOptions).catch(() => null);
       if (!bmp) throw new Error('Das Bild lässt sich nicht öffnen. Bitte ein JPG, PNG oder WebP wählen.');
-      // Mitte auf 16:9 zuschneiden
-      let sw = bmp.width, sh = Math.round((bmp.width * 9) / 16);
-      if (sh > bmp.height) { sh = bmp.height; sw = Math.round((bmp.height * 16) / 9); }
-      if (sw < 640) throw new Error(`Das Bild ist zu klein (${bmp.width}×${bmp.height} Pixel). Mindestens 640 Pixel breit.`);
-      const sx = Math.round((bmp.width - sw) / 2), sy = Math.round((bmp.height - sh) / 2);
+      if (Math.min(bmp.width, (bmp.height * 16) / 9) < 640) throw new Error(`Das Bild ist zu klein (${bmp.width}×${bmp.height} Pixel). Mindestens 640 Pixel breit.`);
+      const wahl = await ausschnittWaehlen(bmp);
+      if (!wahl) throw new Error('Bildauswahl abgebrochen. Bitte die Datei noch einmal wählen.');
+      const { sx, sy, sw, sh } = wahl;
       const teil = async (breite: number, max: number) => {
         const w = Math.min(breite, sw), h = Math.round((w * 9) / 16);
         const c = document.createElement('canvas');
@@ -485,7 +579,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
         <label><span>Mail für Anfragen <span class="hinweis">(Pflicht für externe Termine)</span></span><input type="email" data-feld="mail" /><span class="fehler" data-fehler="${p}mail"></span></label>
         <label><span>Website der Kursleitung <span class="hinweis">(optional)</span></span><input type="url" data-feld="website" placeholder="https://" /><span class="fehler" data-fehler="${p}website"></span></label>
         <img class="vorschaubild" data-foto-vorschau alt="" hidden />
-        <label class="pflicht"><span>Foto (wird auf 16:9 zugeschnitten)</span><input type="file" accept="image/*" data-foto /><span class="fehler" data-fehler="${p}foto"></span></label>
+        <label class="pflicht"><span>Foto (Ausschnitt 16:9 wählen Sie nach dem Hochladen)</span><input type="file" accept="image/*" data-foto /><span class="fehler" data-fehler="${p}foto"></span></label>
         <label><span>Bildrechte <span class="hinweis">(optional)</span></span><input data-feld="foto_nachweis" maxlength="${T.nachweisMax}" placeholder="z. B. Anna Muster" />
           <span class="hinweis">Wenn ausgefüllt, steht klein unter dem Foto: „Foto: …“</span><span class="fehler" data-fehler="${p}foto_nachweis"></span></label>
         ${neu ? `<label class="haken"><input type="checkbox" data-feld="einwilligung" /><span>Die Einwilligung der Kursleitung liegt vor: Foto, Kurzvorstellung und Mail dürfen auf der Website erscheinen. *</span></label><span class="fehler" data-fehler="${p}einwilligung"></span>` : ''}`;
@@ -613,9 +707,14 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       $('#l-ub').textContent = n > 0 ? 'Anreise ab' : 'Beginn';
       $('#l-ue').textContent = n > 0 ? 'Abreise bis' : 'Ende';
       $('#l-web').hidden = radio('art') !== 'extern';
+      const komplett = radio('preisart') === 'komplett';
+      $('#l-komplett').hidden = !komplett;
+      $('#l-getrennt').hidden = komplett;
+      $('#l-preis').hidden = komplett;
       $('#l-ust').hidden = !wert('kursgebuehr').trim();
       const ohnePreis = radio('uebernachtung') === 'nein' && wert('verpflegung') === 'keine';
       $('#l-preis').classList.toggle('pflicht', !ohnePreis);
+      $('#l-komplett').classList.toggle('pflicht', komplett);
       const art = radio('bildart');
       $('#l-bilddatei').hidden = art !== 'neu';
       $('#hausbilder').hidden = art !== 'hausbild';
@@ -646,7 +745,8 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
       setze('anmeldung_web', d.anmeldung_web); setze('kurzbeschreibung', d.kurzbeschreibung); editorSetzen(beschreibung);
       setze('bild_alt', d.bild_alt); setze('bild_nachweis', d.bild_nachweis);
       radio('uebernachtung', d.uebernachtung === undefined ? undefined : d.uebernachtung ? 'ja' : 'nein');
-      setze('verpflegung', d.verpflegung); setze('preis_ab', d.preis_ab); setze('kursgebuehr', d.kursgebuehr); setze('ust', d.ust);
+      setze('verpflegung', d.verpflegung); setze('preis_ab', d.preis_ab); setze('kursgebuehr', d.kursgebuehr); setze('ust', d.ust); setze('kurspreis_komplett', d.kurspreis_komplett);
+      radio('preisart', d.kurspreis_komplett !== undefined ? 'komplett' : 'getrennt');
       $$<HTMLInputElement>('input[name=hausbild]').forEach((r) => (r.checked = r.value === d.bild));
     }
 
@@ -708,6 +808,7 @@ const logo = await getImage({ src: logoDatei, height: 96, format: 'webp' });
           kurzbeschreibung: wert('kurzbeschreibung'), beschreibung: wert('beschreibung'),
           bild_alt: wert('bild_alt'), bild_nachweis: wert('bild_nachweis'),
           uebernachtung: radio('uebernachtung') === 'ja', verpflegung: wert('verpflegung'),
+          preisart: radio('preisart'), kurspreis_komplett: wert('kurspreis_komplett'),
           preis_ab: wert('preis_ab'), kursgebuehr: wert('kursgebuehr'), ust: wert('kursgebuehr').trim() ? wert('ust') : '',
         },
         bild: art === 'neu' ? { art, gross: neuesBild!.gross, klein: neuesBild!.klein }

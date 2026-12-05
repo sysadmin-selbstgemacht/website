@@ -10,7 +10,7 @@ import Slider from '../../components/Slider.astro';
 import { ICON } from '../../lib/icons';
 import { bildUrl } from '../../lib/medien';
 import { datumText, datumKopf, datumLang, uhrzeitText, dauerText, namenText } from '../../lib/termine';
-import { VERPFLEGUNG, verpflegungZusatz, PREIS_AB_UST, euro, ustText, naechte } from '../../lib/termin-felder';
+import { VERPFLEGUNG, verpflegungZusatz, PREIS_AB_UST, KURSPREIS_UST, kurspreisUmfang, euro, ustText, naechte } from '../../lib/termin-felder';
 
 export async function getStaticPaths() {
   const termine = await getCollection('termine');
@@ -118,6 +118,12 @@ const eventDaten = {
         <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICON.kalender} />
         <div><span class="ts-titel">Termin</span><span>{datumLang(d.beginn, d.ende)}<br />{uebernachtungen}{uhrzeitText(d)}</span></div>
       </div>
+      {d.kurspreis_komplett !== undefined && (
+        <div class="ts-karte">
+          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICON.euro} />
+          <div><span class="ts-titel">Kurspreis</span><span>{euro(d.kurspreis_komplett)} ({KURSPREIS_UST}) pro Person für {kurspreisUmfang(d)}{!d.eigener_termin && <>, zu zahlen an die Kursleitung</>}.</span></div>
+        </div>
+      )}
       {d.kursgebuehr !== undefined && d.ust !== undefined && (
         <div class="ts-karte">
           <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICON.euro} />

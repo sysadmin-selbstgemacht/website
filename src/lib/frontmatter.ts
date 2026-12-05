@@ -46,7 +46,7 @@ function wert(roh: string): Wert {
 const REIHENFOLGE = [
   'titel', 'leitung', 'beginn', 'ende', 'uhrzeit_beginn', 'uhrzeit_ende', 'eigener_termin', 'anmeldung_web',
   'kurzbeschreibung', 'bild', 'bild_alt', 'bild_nachweis', 'uebernachtung', 'verpflegung', 'preis_ab',
-  'kursgebuehr', 'ust',
+  'kursgebuehr', 'ust', 'kurspreis_komplett',
 ];
 const DATUMSFELDER = new Set(['beginn', 'ende']);
 

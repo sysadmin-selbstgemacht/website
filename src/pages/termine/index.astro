@@ -7,7 +7,7 @@ import Basis from '../../layouts/Basis.astro';
 import Erlebnisse from '../../components/Erlebnisse.astro';
 import { ERLEBNISSE } from '../../lib/inhalte';
 import { monatsName, istMehrtaegig, namenText } from '../../lib/termine';
-import { naechte, euro } from '../../lib/termin-felder';
+import { naechte, euro, kurspreisUmfang } from '../../lib/termin-felder';
 import { ICON } from '../../lib/icons';
 import { SEITEN } from '../../lib/seiten';
 
@@ -24,7 +24,8 @@ function dauer(t: { beginn: Date; ende: Date }) {
   const n = naechte(t.beginn, t.ende);
   return n === 0 ? 'eintägig' : `${n} ${n === 1 ? 'Übernachtung' : 'Übernachtungen'}`;
 }
-function preis(t: { kursgebuehr?: number; uebernachtung: boolean }) {
+function preis(t: { kursgebuehr?: number; kurspreis_komplett?: number; uebernachtung: boolean; verpflegung: string }) {
+  if (t.kurspreis_komplett !== undefined) return `${euro(t.kurspreis_komplett)} für ${kurspreisUmfang(t)}`;
   return t.kursgebuehr === undefined ? '' : `${euro(t.kursgebuehr)}${t.uebernachtung ? ' zzgl. Übernachtung' : ''}`;
 }
 
