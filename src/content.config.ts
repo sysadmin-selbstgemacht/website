@@ -5,7 +5,7 @@ import { GRENZEN_TERMIN as T, GRENZEN_LEITUNG as L, VERPFLEGUNG_WERTE, UST_WERTE
 
 // Schemas für Termine und Kursleitungen (Option A, Termin-Formular).
 // Ein Eintrag, der nicht passt, lässt den Build scheitern und geht nicht live.
-// Feste Werte und Grenzen: src/lib/termin-felder.ts. Felder: docs/termine.md.
+// Feste Werte und Grenzen: src/lib/termin-felder.ts. Felder: Betriebsdoku: termine.md.
 
 // Bildfelder: Schlüssel in R2 ("medien/…") oder Hausbild ("haus/…"), siehe src/lib/termin-felder.ts.
 const bildwert = z

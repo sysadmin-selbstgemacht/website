@@ -1,4 +1,4 @@
-// Schlanker SMTP-Versand über das Postfach des Hauses bei all-inkl (docs/formular.md).
+// Schlanker SMTP-Versand über das Postfach des Hauses bei all-inkl (Betriebsdoku: formular.md).
 // Ein Gespräch pro Mail: Verbindung (TLS) → EHLO → AUTH LOGIN → MAIL FROM → RCPT TO → DATA → QUIT.
 // Keine Fremdbibliothek, damit nichts Unbekanntes Zugang zum Postfach-Passwort hat.
 
