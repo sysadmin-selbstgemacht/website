@@ -1,4 +1,4 @@
-// Fotos des Hauses: eine Datei je Katalog-Nummer (Bildliste im Projekt: bildliste_canvas_2026-11-21.md).
+// Fotos des Hauses (Katalog): eine Datei je Katalog-Nummer (Bildliste im Projekt: bildliste_canvas_2026-11-21.md).
 // Export aus den Originalen: WebP, längste Kante 2.400 px, EXIF-Drehung angewandt, Metadaten entfernt.
 // Astro erzeugt daraus beim Build AVIF und WebP in mehreren Breiten (Bild.astro).
 // Bildnachweis: gesammelt im Impressum („Fotos:“), nicht unter den Bildern (Entscheidung 21.11.).
