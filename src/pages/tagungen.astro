@@ -21,7 +21,7 @@ const factsheet = FACTSHEET_LINK ?? '#';
 
   <section class="w versprechen">
     <p class="versprechen-text">Unser SELBSTGEMACHT ist ein Ort für Durchdenker und Ideenakrobaten.<br /><br />Produktives und kreatives Arbeiten gelingt hier in anregender, unkonventioneller Atmosphäre ganz von selbst.<br /><br />Schön, dass wir Sie unterstützen dürfen.</p>
-    <div class="versprechen-bild nur-desktop"><Bild src={katalogBild('19')} alt="Obstbuffet in der Pause, Gäste bedienen sich" sizes="(min-width: 1024px) 700px, 0px" /></div>
+    <div class="versprechen-bild nur-desktop"><Bild src={katalogBild('md136')} alt="Seminar im lichten Tagungsraum, Teilnehmende im Stuhlkreis" sizes="(min-width: 1024px) 700px, 0px" /></div>
   </section>
 
   <AufEinenBlick
@@ -68,7 +68,7 @@ const factsheet = FACTSHEET_LINK ?? '#';
     <div class="wissen">
       <div class="wissen-karte"><span class="wissen-titel">Technik im Tagungsraum</span><span>Großer Fernseher, Beamer, Leinwand, Flipcharts, Pinnwände, Moderationskoffer, Bluetooth-Box</span>
         <a class="textlink" href={factsheet} download><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICON.download} />Factsheet (PDF)</a></div>
-      <div class="wissen-karte"><span class="wissen-titel">Verpflegung nach Ihrem Rhythmus</span><span>Wir richten uns nach Ihrem Programm: Gegessen wird, wann es für Ihren Tag passt. Ernährungsgewohnheiten berücksichtigen wir, ob vegetarisch, vegan, glutenfrei oder laktosefrei. Volle Flexibilität bei bestem Geschmack.</span></div>
+      <div class="wissen-karte"><span class="wissen-titel">Verpflegung nach Ihrem Rhythmus</span><span>Wir richten uns nach Ihrem Programm: Gegessen wird, wann es in Ihren Tag passt. Ernährungsgewohnheiten berücksichtigen wir, ob vegetarisch, vegan, glutenfrei oder laktosefrei. Volle Flexibilität bei bestem Geschmack.</span></div>
       <div class="wissen-karte"><span class="wissen-titel">Rahmenprogramm</span><span>Inhalte vertiefen oder Raum für etwas ganz anderes bieten? Wir unterstützen Ihr Anliegen mit kreativen, aktiven und kulinarischen Aktivitäten, in- und outdoor.</span></div>
     </div>
   </BildHintergrund>
@@ -105,9 +105,11 @@ const factsheet = FACTSHEET_LINK ?? '#';
   .wissen-karte { background: #fff; border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; }
   .wissen-titel { font-size: 16px; font-weight: 500; color: #000; }
   @media (min-width: 1024px) {
-    .versprechen { padding-top: 96px; display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; }
+    .versprechen { padding-top: 96px; display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: stretch; }
+    /* Bild oben und unten bündig mit dem Text (Rückmeldung 09.12.) */
+    .versprechen-bild { position: relative; min-height: 320px; }
     .versprechen-text { font-size: 36px; line-height: 1.25; font-weight: 200; color: #000; }
-    .versprechen-bild :global(img) { width: 100%; height: 440px; object-fit: cover; object-position: center 45%; border-radius: var(--radius-xl); }
+    .versprechen-bild :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 50%; border-radius: var(--radius-xl); }
     .wissen { gap: 16px; }
     .wissen-karte { padding: 24px; font-size: 16px; line-height: 1.55; }
     .wissen-titel { font-size: 18px; }

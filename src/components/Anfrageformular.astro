@@ -36,11 +36,11 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
           <label class="chip"><input type="radio" name="anliegen" value={o.wert} /><span>{o.text}</span></label>
         ))}
       </fieldset>
-      <p class="hinweis" data-ohne-anliegen>Wählen Sie Ihr Anliegen, dann erscheinen die passenden Felder.</p>
+      <p class="hinweis" data-ohne-anliegen>Wählen Sie Ihr Anliegen, dann gelangen Sie zu den passenden Inhalten.</p>
     </>
   )}
 
-  <ol class="fortschritt" aria-label="Fortschritt" data-fortschritt hidden>
+  <ol class="fortschritt" aria-label="Fortschritt" data-fortschritt tabindex="-1" hidden>
     <li><button type="button" data-zu-schritt="1"><span class="balken"></span><span>1 · <span data-schritt1-name></span></span></button></li>
     <li><button type="button" data-zu-schritt="2"><span class="balken"></span><span>2 · Ihre Kontaktdaten</span></button></li>
   </ol>
@@ -141,6 +141,8 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
 
   /* Fortschritt */
   .fortschritt { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fortschritt { scroll-margin-top: 96px; } /* unter der festen Kopfleiste */
+  .fortschritt:focus { outline: none; }
   .fortschritt button { width: 100%; min-height: 44px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 14px; color: var(--neutral-600); text-align: left; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
   .fortschritt button:disabled { cursor: default; }
   .fortschritt .balken { display: block; height: 4px; border-radius: 2px; background: var(--neutral-300); }
@@ -376,12 +378,19 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
     // ---------- Datumsfelder (Tagungen): Kopplung ----------
     von.min = HEUTE;
     bis.min = HEUTE;
+    // iPhone (Rückmeldung 09.12.: Formular springt nach dem ersten Teil): Safari meldet „change“
+    // schon, während die Datumsauswahl noch offen ist. Ein dabei gesetzter Wert in „bis“ löst Neuzeichnen
+    // und Springen aus. Deshalb setzt „von“ nur die Untergrenze und leert ein zu frühes „bis“;
+    // vorbelegt wird „bis“ erst, wenn man es antippt.
+    const frueheste = () => (von.value ? plusTage(von.value, minNacht()) : HEUTE);
     von.addEventListener('change', () => {
       if (mitKalender() || !von.value) return;
-      const frueheste = plusTage(von.value, minNacht());
-      bis.min = frueheste;
-      // leer oder zu früh: vorbelegen, damit der Kalender des Geräts dort öffnet
-      if (!bis.value || bis.value < frueheste) bis.value = frueheste;
+      bis.min = frueheste();
+      if (bis.value && bis.value < bis.min) bis.value = '';
+    });
+    bis.addEventListener('focus', () => {
+      if (mitKalender() || !von.value || bis.value) return;
+      bis.value = frueheste(); // der Kalender des Geräts öffnet dann beim frühesten Abreisetag
     });
 
     // ---------- Schritte (zweistufig: Gruppen, Tagungen, Kursleitende) ----------
@@ -452,9 +461,10 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
       if (s === 2 && !schritt1Gueltig()) return;
       schritt = s;
       schrittZeigen();
-      const ziel = s === 2 ? el('anrede') : felderIn(schritt1).find((i) => !i.closest('[hidden]'));
-      (ziel as HTMLElement | null)?.focus({ preventScroll: true });
-      fortschritt.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      // Fokus auf die Schrittanzeige statt auf ein Eingabefeld: Ein fokussiertes Feld öffnet auf dem
+      // iPhone die Tastatur und scrollt die Seite zusätzlich (Springen). Danach ruhig zum Formularanfang.
+      fortschritt.focus({ preventScroll: true });
+      fortschritt.scrollIntoView({ block: 'start', behavior: 'auto' });
     }
     weiter.addEventListener('click', () => zeigeSchritt(2));
     form.querySelectorAll<HTMLButtonElement>('[data-zu-schritt]').forEach((b) =>

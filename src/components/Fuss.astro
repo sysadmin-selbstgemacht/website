@@ -1,5 +1,5 @@
 ---
-// Footer nach Wireframes und Spec 21.11.: Name / Seminar- und Gästehaus / Adresse · Kontakt · Anreise und Unterlagen,
+// Footer nach Wireframes und Spec 21.11.: Name / Gäste- und Seminarhaus / Adresse · Kontakt · Anreise und Unterlagen,
 // unten Impressum, Datenschutz, Facebook, Instagram. Ohne Google-Bewertungen. Anker #kontakt (Menüpunkt „Kontakt“).
 // Das Anfrageformular steht nicht mehr hier, sondern als eigener Abschnitt davor (Anfrage.astro).
 import {
@@ -47,7 +47,8 @@ import {
 
 <style>
   .fuss { background: var(--color-bg-inverse); color: #fff; font-size: 16px; line-height: 1.6; padding: 48px 0; }
-  .fuss a { color: #fff; }
+  .fuss a { color: #fff; text-decoration: none; }
+  .fuss a:hover, .fuss a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
   .fuss-spalten { display: flex; flex-direction: column; gap: 24px; }
   .fuss-haus { display: flex; flex-direction: column; gap: 4px; }
   .fuss-name, .fuss-titel { font-weight: 500; }

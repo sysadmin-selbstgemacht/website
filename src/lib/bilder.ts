@@ -20,6 +20,8 @@ export const FOTOGRAF = {
   '290': 'Michel Fleißner', '291': 'Michel Fleißner', '314': 'Michel Fleißner', '341': 'Michel Fleißner',
   '347': 'Michel Fleißner', '352': 'Michel Fleißner',
   '357': 'Sabine Finger', sf0867: 'Sabine Finger',
+  // Neue Fotos 12/2026 (Marcus Dassler, Dateinummer der Lieferung): md<Nr>
+  md136: 'Marcus Dassler', md258: 'Marcus Dassler',
   '429': 'Marcus Dassler', '430': 'Marcus Dassler', '433': 'Marcus Dassler', '435': 'Marcus Dassler',
   '478': 'Marcus Dassler', '527': 'Marcus Dassler', '534': 'Marcus Dassler',
   p83: 'Marcus Dassler', p389: 'Marcus Dassler', p420: 'Marcus Dassler',

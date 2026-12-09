@@ -19,7 +19,7 @@ import { LAGE, ERLEBNISSE, BARRIEREFREI } from '../lib/inhalte';
   <!-- Versprechen -->
   <section class="w versprechen">
     <p class="versprechen-text">Alle schlafen unter einem Dach, jedes Zimmer mit eigenem Bad. Sie kochen gemeinsam in der großen Küche und genießen zusammen an einer langen Tafel.<br />Auf Wunsch bekochen wir Sie liebevoll. <br />Platz für Rückzug? Natürlich.</p>
-    <div class="versprechen-bild nur-desktop"><Bild src={katalogBild('430')} alt="Gedeckte Tafel auf der Terrasse" sizes="(min-width: 1024px) 700px, 0px" /></div>
+    <div class="versprechen-bild nur-desktop"><Bild src={katalogBild('md258')} alt="Gedeckte Tafel mit Lounge auf der Terrasse" sizes="(min-width: 1024px) 700px, 0px" /></div>
   </section>
 
   <AufEinenBlick
@@ -79,11 +79,11 @@ import { LAGE, ERLEBNISSE, BARRIEREFREI } from '../lib/inhalte';
 
   <Faq id="faq-gruppen" fragen={[
     { frage: 'Was ist im Preis enthalten?', antwort: 'Bettwäsche, Handtücher, Pflegeprodukte, Föhn, WLAN und Parken.' },
-    { frage: 'Küche und Verpflegung', antwort: 'Sie kochen selbst in unserer großen Selbstversorgerküche und essen gemeinsam an der Tafel im Aufenthaltsraum. Ab 16 Personen können Sie Verpflegung durch unser Team dazubuchen: vegetarisch oder vegan, glutenfrei, laktosefrei auf Wunsch. Auch der Pizzaofen kann zum gemeinsamen Essen werden.' },
-    { frage: 'Kommen Kinder mit?', antwort: 'Kinder sind herzlich willkommen. Für vier Kleinkinder ist Ausstattung wie Hochstühle und Reisebetten vorhanden (10 € pro Nacht).' },
+    { frage: 'Küche und Verpflegung', antwort: 'Sie möchten selbst tätig werden? Kochen Sie in unserer voll ausgestatteten Gästeküche und essen Sie gemeinsam an der Tafel im Aufenthaltsraum. Ab 16 Personen können Sie Verpflegung durch unser Team dazubuchen: vegetarisch oder vegan, glutenfrei, laktosefrei auf Wunsch. Für Pizza aus dem Steinofen buchen Sie uns einfach als Pizzabäcker.' },
+    { frage: 'Kommen Kinder mit?', antwort: 'Kinder sind herzlich willkommen. Für vier Kleinkinder ist Ausstattung wie Hochstühle und Reisebetten vorhanden (10 € pro Nacht und Kind).' },
     { frage: 'Kommt ein Hund mit?', antwort: 'Auch vierbeinige Gruppenmitglieder sind willkommen (20 € pro Nacht).' },
     { frage: 'Anreise, Abreise und Parken', antwort: 'Sie erreichen uns mit Bahn und Taxi oder mit dem Auto. Parken auf dem öffentlichen Parkplatz am Haus ist kostenfrei. Anreise ab 15:00 Uhr, Abreise bis 11:00 Uhr. Sie wünschen individuelle Zeiten? Sprechen Sie uns an.' },
-    { frage: 'Bei Regen und für Ausflüge', antwort: 'Im Aufenthaltsraum mit Kamin ist Platz für alle. Dazu können Sie Erlebnisse buchen: Lamawanderung, Pizza backen am Steinofen, Filzen, eine Baumzeltübernachtung oder eine Hängemattenauszeit im nur 2 Minuten entfernten Wald.\nAusflugsziele gibt es viele bei uns im Vogtland. Wir kennen uns in der Region gut und geben sehr gern Tipps für Ausflüge, Wanderziele und Touren mit Ihrer Gruppe.' },
+    { frage: 'Bei Regen und für Ausflüge', antwort: 'Im Aufenthaltsraum mit Kamin ist Platz für alle. Dazu können Sie Erlebnisse buchen: Lamawanderung, Pizza backen am Steinofen, Filzen, eine Baumzeltübernachtung oder eine Hängemattenauszeit im nur 2 Minuten entfernten Wald.\nAusflugsziele gibt es viele bei uns im Vogtland. Wir kennen uns in der Region gut aus und geben sehr gern Tipps für Ausflüge, Wanderziele und Touren mit Ihrer Gruppe.' },
     { frage: 'Mindestaufenthalt und Kaution', antwort: 'Am Wochenende wünschen wir uns einen Aufenthalt von mindestens zwei Nächten. Bei Belegung von nur einer Nacht erheben wir einen saisonabhängigen Zuschlag.\nBei Anreise erbitten wir eine Kaution von 300 € in bar. Nach Durchsicht der Zimmer in der Woche nach Ihrer Abreise überweisen wir sie auf Ihr Konto zurück. Eine Verrechnung mit dem Übernachtungspreis und anderen Leistungen ist aus buchhalterischen Gründen nicht möglich.' },
     { frage: 'Treppen und Barrierefreiheit', antwort: BARRIEREFREI },
     { frage: 'Lautstärke und Ruhezeiten', antwort: 'Ihre Gruppe hat das Haus für sich, Sie stören also keine anderen Gäste. Für Sie und unsere Nachbarn wünschen wir uns in der Zeit von 22:00 bis 06:00 Uhr einen angemessenen Geräuschpegel.' },
@@ -99,8 +99,10 @@ import { LAGE, ERLEBNISSE, BARRIEREFREI } from '../lib/inhalte';
   .versprechen { padding-top: 64px; }
   .versprechen-text { margin: 0; font-size: 16px; line-height: 1.6; }
   @media (min-width: 1024px) {
-    .versprechen { padding-top: 96px; display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; }
+    .versprechen { padding-top: 96px; display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: stretch; }
+    /* Bild oben und unten bündig mit dem Text (Rückmeldung 09.12.) */
+    .versprechen-bild { position: relative; min-height: 320px; }
     .versprechen-text { font-size: 36px; line-height: 1.25; font-weight: 200; color: #000; }
-    .versprechen-bild :global(img) { width: 100%; height: 440px; object-fit: cover; object-position: center 55%; border-radius: var(--radius-xl); }
+    .versprechen-bild :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 50%; border-radius: var(--radius-xl); }
   }
 </style>
