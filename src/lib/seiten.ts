@@ -42,7 +42,7 @@ export const SEITEN = {
     pfad: '/termine/',
     titel: 'Kurse, Retreats und Veranstaltungen · SELBSTGEMACHT',
     beschreibung:
-      'Termine im Seminar- und Gästehaus SELBSTGEMACHT: Kurse, Retreats und Veranstaltungen der nächsten 15 Monate in Arnsgrün, Thüringen.',
+      'Termine im Gäste- und Seminarhaus SELBSTGEMACHT: Kurse, Retreats und Veranstaltungen der nächsten 15 Monate in Arnsgrün, Thüringen.',
   },
   ueberUns: {
     pfad: '/ueber-uns/',
@@ -53,7 +53,7 @@ export const SEITEN = {
   impressum: {
     pfad: '/impressum/',
     titel: 'Impressum · SELBSTGEMACHT',
-    beschreibung: 'Impressum des Seminar- und Gästehauses SELBSTGEMACHT, Arnsgrün 56, Zeulenroda-Triebes.',
+    beschreibung: 'Impressum des Gäste- und Seminarhauses SELBSTGEMACHT, Arnsgrün 56, Zeulenroda-Triebes.',
   },
   datenschutz: {
     pfad: '/datenschutz/',

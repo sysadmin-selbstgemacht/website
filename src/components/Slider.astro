@@ -53,7 +53,7 @@ const poster = await Promise.all(folien.map(async (f) =>
           )}
         </div>
         <figcaption class:list={['bildtext', { leer: !f.text }]}>
-          {f.text ?? <span class="offen-markiert">[Bildtext offen]</span>}
+          {f.text ? f.text.replace(/\.\s*$/, '') : <span class="offen-markiert">[Bildtext offen]</span>}
         </figcaption>
       </figure>
     ))}

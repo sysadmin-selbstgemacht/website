@@ -1,4 +1,4 @@
-// Fotos des Hauses: eine Datei je Katalog-Nummer (Bildliste im Projekt: bildliste_canvas_2026-11-21.md).
+// Fotos des Hauses (Katalog): eine Datei je Katalog-Nummer (Bildliste im Projekt: bildliste_canvas_2026-11-21.md).
 // Export aus den Originalen: WebP, längste Kante 2.400 px, EXIF-Drehung angewandt, Metadaten entfernt.
 // Astro erzeugt daraus beim Build AVIF und WebP in mehreren Breiten (Bild.astro).
 // Bildnachweis: gesammelt im Impressum („Fotos:“), nicht unter den Bildern (Entscheidung 21.11.).
@@ -20,6 +20,8 @@ export const FOTOGRAF = {
   '290': 'Michel Fleißner', '291': 'Michel Fleißner', '314': 'Michel Fleißner', '341': 'Michel Fleißner',
   '347': 'Michel Fleißner', '352': 'Michel Fleißner',
   '357': 'Sabine Finger', sf0867: 'Sabine Finger',
+  // Neue Fotos 12/2026 (Marcus Dassler, Dateinummer der Lieferung): md<Nr>
+  md136: 'Marcus Dassler', md258: 'Marcus Dassler',
   '429': 'Marcus Dassler', '430': 'Marcus Dassler', '433': 'Marcus Dassler', '435': 'Marcus Dassler',
   '478': 'Marcus Dassler', '527': 'Marcus Dassler', '534': 'Marcus Dassler',
   p83: 'Marcus Dassler', p389: 'Marcus Dassler', p420: 'Marcus Dassler',

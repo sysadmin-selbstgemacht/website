@@ -11,10 +11,11 @@ import { ICON } from '../lib/icons';
 
 const markiere = (t: string) => t.replace(/\[([^\]]+)\]/g, '<span class="offen-markiert">[$1]</span>');
 const werte = [
-  { wort: 'natürlich', text: 'Wir lieben es echt, herzlich, unverstellt. Wir sind sicher, am Natürlichsten ist es, wenn wir alle einfach sein dürfen, wie wir in diesem Moment sind.' },
+  // Reihenfolge so, dass sich die vier Worte quer als Satz lesen (Rückmeldung 09.12.)
+  { wort: 'natürlich', text: 'Wir lieben es echt, herzlich, unverstellt. Wir sind sicher, am Natürlichsten ist es, wenn wir alle einfach sein dürfen. Denn genau darin liegt für uns wahre Begegnung.' },
+  { wort: 'interessiert', text: 'Wir sind neugierig auf Menschen, hören gern ihre Geschichten, erleben mit, was sie bewegt, und freuen uns auf echtes, herzliches Miteinander.' },
   { wort: 'einfach', text: 'Ankommen, durchatmen, einfach sein – so bleibt viel Zeit für das, was wirklich wichtig und unbezahlbar ist. Wir sind überzeugt, dass im Einfachen das eigentlich Besondere liegt.' },
-  { wort: 'sein', text: 'Wir finden, manchmal ist es das Schönste, einfach nur da zu sein, den Moment zu genießen und sich selbst wieder ein bisschen näher zu kommen.' },
-  { wort: 'interessiert', text: 'Wir sind neugierig auf Menschen, hören gern ihre Geschichten, erleben mit, was sie bewegt, und freuen uns auf echte, herzliche Begegnungen.' },
+  { wort: 'sein', text: 'Manchmal braucht es nicht mehr, als einfach da zu sein. Den Augenblick genießen, zur Ruhe kommen und wieder ein Stück näher zu sich selbst finden.' },
 ];
 // Porträts der Gastgeberinnen (Rückmeldung 05.12.; Name überall „Annekathrin“, Entscheidung Matthias)
 const gastgeberinnen = [
@@ -42,7 +43,7 @@ const gastgeberinnen = [
     <p class="p">Als Gastgeberinnen sind wir zwei sehr unterschiedliche Persönlichkeiten: die eine gern immer mit einer Idee mehr, die andere gern mit jedem Detail im Blick.</p>
     <div class="uu-personen">
       {gastgeberinnen.map((g) => (
-        <div class="uu-person"><span class="uu-name">{g.name}</span><span class="uu-zeile">{g.zeile}</span><p>{g.text}</p></div>
+        <div class="uu-person"><span class="uu-name">{g.name}</span><span class="uu-zeile">{g.zeile}</span><p>„{g.text}“</p></div>
       ))}
     </div>
   </section>
@@ -82,7 +83,7 @@ const gastgeberinnen = [
   <section class="w uu-paar">
     <div class="uu-bild"><Bild src={katalogBild('135')} alt="Selbstgemachte Marmelade in Gläsern auf altem Holz" sizes="(min-width: 1024px) 680px, 100vw" /></div>
     <div class="uu-text">
-      <h2 class="h2">Selbstgemacht</h2>
+      <h2 class="h2">SELBSTGEMACHT</h2>
       <p class="p">Schätze aus Garten und Wald dürfen ins Glas – auch das heißt für uns SELBSTGEMACHT. Marmeladen, Liköre, eigener Honig und liebenswerte Kleinigkeiten zum Mitnehmen warten auf Sie.</p>
     </div>
   </section>

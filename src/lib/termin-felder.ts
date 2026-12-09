@@ -64,7 +64,7 @@ export const BILDWERT = /^(medien\/(termine|kursleitungen)\/[a-z0-9-]{3,90}|haus
 // Hausbilder als Notlösung, wenn kein Kursbild vorliegt (offene Fragen 1.7).
 // Datei in src/assets/bilder/, 16:9. Echte Hausbilder hier ergänzen.
 export const HAUSBILDER = [
-  { name: 'platzhalter', datei: 'platzhalter.webp', titel: 'Platzhalter (vor Go-live durch echte Hausbilder ersetzen)', alt: 'Seminar- und Gästehaus SELBSTGEMACHT' },
+  { name: 'platzhalter', datei: 'platzhalter.webp', titel: 'Platzhalter (vor Go-live durch echte Hausbilder ersetzen)', alt: 'Gäste- und Seminarhaus SELBSTGEMACHT' },
 ] as const;
 export const HAUSBILD_NAMEN = HAUSBILDER.map((h) => h.name) as string[];
 

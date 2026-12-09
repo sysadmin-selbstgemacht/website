@@ -3,7 +3,7 @@ import type { KatalogNr } from './bilder';
 
 /** Lage in „Auf einen Blick“ (Zielgruppenseiten) und im Abschnitt „Das Haus“ der Startseite */
 export const LAGE =
-  'Unser SELBSTGEMACHT finden Sie in ländlicher Idylle im Thüringer Vogtland. Eingebettet in grüne Wiesen, Felder und eine feinhügelige Landschaft sind wir weniger als 2 Stunden von Erfurt, Leipzig, Dresden oder Nürnberg entfernt.';
+  'Unser SELBSTGEMACHT finden Sie in ländlicher Idylle im Thüringer Vogtland. Eingebettet in grüne Wiesen, Felder und eine feinhügelige Landschaft sind wir in weniger als 2 Stunden von Erfurt, Leipzig, Dresden oder Nürnberg aus erreichbar.';
 
 /** Erlebnisse: Gruppen („Gemeinsam erleben“) und Termine („Erlebnis anfragen“) zeigen dieselben sechs Karten */
 export const ERLEBNISSE: { nr: KatalogNr; alt: string; titel: string; text: string }[] = [
