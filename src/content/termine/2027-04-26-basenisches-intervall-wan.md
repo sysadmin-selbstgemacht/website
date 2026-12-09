@@ -6,9 +6,11 @@ ende: 2027-05-01
 uhrzeit_beginn: "09:00"
 uhrzeit_ende: "14:00"
 eigener_termin: false
+anmeldung_web: "https://https://kraeuter.sonnen-apotheke-frohburg.de/"
 kurzbeschreibung: "Eine Woche voller Kräuterkraft, Lebendigkeit, Begegnung und Verbundenheit unter Frauen. Begleitet von Evelyn Lerchner und Katrin Liesch."
 bild: "medien/termine/2027-04-26-basenisches-intervall-wan-6g6f4u"
 bild_alt: "Grüne Kraft im Korb - wir sammeln, bestimmen und verarbeiten"
+bild_nachweis: "Katrin Liesch"
 uebernachtung: true
 verpflegung: "fasten"
 preis_ab: 429
