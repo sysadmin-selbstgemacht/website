@@ -1,6 +1,6 @@
 ---
 titel: "Basisches Intervall- Wanderfasten mit Kräuterkraft und Frauenpower"
-leitung: ["beispiel-kursleitung"]
+leitung: ["evelyn-lerchner","katrin-liesch"]
 beginn: 2027-04-26
 ende: 2027-05-01
 uhrzeit_beginn: "09:00"
