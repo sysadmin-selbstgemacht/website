@@ -470,6 +470,37 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
     form.querySelectorAll<HTMLButtonElement>('[data-zu-schritt]').forEach((b) =>
       b.addEventListener('click', () => zeigeSchritt(+b.dataset.zuSchritt! as 1 | 2)));
 
+    // ---------- iPhone-Tastatur (10.12.2026) ----------
+    // In Browsern wie Ecosia auf dem iPhone schiebt der Browser beim Öffnen der Tastatur den sichtbaren
+    // Ausschnitt zu weit, das Feld verschwindet oben. Nach dem Öffnen prüfen wir, ob das Feld im sichtbaren
+    // Bereich liegt, und rücken es sonst in die Mitte. Liegt es sichtbar, passiert nichts.
+    const vv = window.visualViewport;
+    if (vv && matchMedia('(pointer: coarse)').matches) {
+      let ziel: HTMLElement | null = null;
+      let zeitgeber = 0;
+      let seit = 0; // nur kurz nach dem Antippen, damit eigenes Scrollen beim Tippen nicht zurückspringt
+      const nachruecken = () => {
+        if (!ziel || document.activeElement !== ziel || Date.now() - seit > 1500) return;
+        const r = ziel.getBoundingClientRect();
+        const oben = vv.offsetTop + 72; // unter der festen Kopfleiste
+        const unten = vv.offsetTop + vv.height - 8;
+        if (r.top >= oben && r.bottom <= unten) return;
+        const mitte = vv.offsetTop + vv.height / 2;
+        window.scrollBy(0, r.top + r.height / 2 - mitte);
+      };
+      const spaeter = () => { clearTimeout(zeitgeber); zeitgeber = window.setTimeout(nachruecken, 120); };
+      form.addEventListener('focusin', (e) => {
+        const t = e.target as HTMLElement;
+        if (!t.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')) return;
+        ziel = t;
+        seit = Date.now();
+        window.setTimeout(nachruecken, 450); // falls die Tastatur schon offen war
+      });
+      form.addEventListener('focusout', () => { ziel = null; });
+      vv.addEventListener('resize', spaeter);
+      vv.addEventListener('scroll', spaeter);
+    }
+
     // ---------- Anzeige ----------
     const ohneAnliegen = form.querySelector<HTMLElement>('[data-ohne-anliegen]');
     function anzeigen() {
