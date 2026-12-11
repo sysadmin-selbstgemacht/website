@@ -11,7 +11,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 /* Kein scroll-behavior: smooth (10.12.2026): Auf dem iPhone gleitet sonst auch das Einblenden eines
-   Feldes über der Tastatur und schießt übers Ziel hinaus (Formular springt). Bei Bedarf Gleiten nur per Skript. */
+   Feldes über der Tastatur und schießt übers Ziel hinaus (Formular springt). Sprungmarken gleiten per Skript (Basis.astro). */
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 68px; }
 @media (min-width: 1024px) { html { scroll-padding-top: 92px; } }
 body {
