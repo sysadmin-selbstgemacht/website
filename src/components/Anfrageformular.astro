@@ -190,6 +190,7 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
 
   .meldung { margin: 0; font-size: 16px; line-height: 1.5; font-weight: 500; color: #000; }
   .meldung:empty { display: none; }
+  .meldung { scroll-margin-top: 96px; } /* unter der festen Kopfleiste */
   .trockenlauf { background: #fff4c2; padding: .75rem; white-space: pre-wrap; font-size: .85rem; }
 
   /* Kalender (Wireframe: weiße Fläche, freie Tage hellgrün, belegte grau durchgestrichen, Auswahl dunkelgrün) */
@@ -470,35 +471,37 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
     form.querySelectorAll<HTMLButtonElement>('[data-zu-schritt]').forEach((b) =>
       b.addEventListener('click', () => zeigeSchritt(+b.dataset.zuSchritt! as 1 | 2)));
 
-    // ---------- iPhone-Tastatur (10.12.2026) ----------
+    // ---------- iPhone-Tastatur (10.12., überarbeitet 11.12.2026) ----------
     // In Browsern wie Ecosia auf dem iPhone schiebt der Browser beim Öffnen der Tastatur den sichtbaren
-    // Ausschnitt zu weit, das Feld verschwindet oben. Nach dem Öffnen prüfen wir, ob das Feld im sichtbaren
-    // Bereich liegt, und rücken es sonst in die Mitte. Liegt es sichtbar, passiert nichts.
+    // Ausschnitt zu weit, das Feld verschwindet ganz aus dem Bild. Dann rücken wir es einmal in die Mitte.
+    // Nur wenn es vollständig außerhalb liegt und nur einmal je Antippen: Safari macht es selbst richtig,
+    // ein Nachkorrigieren dort führte zum Hin- und Herspringen (Video 11.12.).
     const vv = window.visualViewport;
     if (vv && matchMedia('(pointer: coarse)').matches) {
       let ziel: HTMLElement | null = null;
       let zeitgeber = 0;
-      let seit = 0; // nur kurz nach dem Antippen, damit eigenes Scrollen beim Tippen nicht zurückspringt
+      let seit = 0;
       const nachruecken = () => {
         if (!ziel || document.activeElement !== ziel || Date.now() - seit > 1500) return;
         const r = ziel.getBoundingClientRect();
-        const oben = vv.offsetTop + 72; // unter der festen Kopfleiste
-        const unten = vv.offsetTop + vv.height - 8;
-        if (r.top >= oben && r.bottom <= unten) return;
-        const mitte = vv.offsetTop + vv.height / 2;
-        window.scrollBy(0, r.top + r.height / 2 - mitte);
+        const oben = vv.offsetTop;
+        const unten = vv.offsetTop + vv.height;
+        if (r.bottom > oben && r.top < unten) return; // wenigstens teilweise sichtbar: nichts tun
+        const t = ziel;
+        ziel = null; // nur einmal
+        window.scrollBy(0, r.top + r.height / 2 - (oben + vv.height / 2));
+        if (t) t.focus({ preventScroll: true });
       };
-      const spaeter = () => { clearTimeout(zeitgeber); zeitgeber = window.setTimeout(nachruecken, 120); };
+      const spaeter = () => { clearTimeout(zeitgeber); zeitgeber = window.setTimeout(nachruecken, 150); };
       form.addEventListener('focusin', (e) => {
         const t = e.target as HTMLElement;
         if (!t.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')) return;
         ziel = t;
         seit = Date.now();
-        window.setTimeout(nachruecken, 450); // falls die Tastatur schon offen war
+        window.setTimeout(nachruecken, 500);
       });
       form.addEventListener('focusout', () => { ziel = null; });
       vv.addEventListener('resize', spaeter);
-      vv.addEventListener('scroll', spaeter);
     }
 
     // ---------- Anzeige ----------
@@ -585,6 +588,7 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
         return;
       }
       knopf.disabled = true;
+      trocken.before(meldung); // nach einer Bestätigung oben: wieder an den gewohnten Platz
       meldung.textContent = 'Wird gesendet …';
       const daten: Record<string, unknown> = {};
       new FormData(form).forEach((v, k) => { daten[k] = v; });
@@ -600,7 +604,10 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
           if (b.trockenlauf) { trocken.textContent = 'TROCKENLAUF – diese Mail würde verschickt:\n\n' + b.trockenlauf; trocken.hidden = false; }
           else { form.reset(); schritt = 1; letztesAnliegen = ''; if (bel) zeichnen(); }
           anzeigen();
-          meldung.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          // Bestätigung oben im Formular zeigen (Rückmeldung 11.12.: stand nach dem Zurücksetzen ganz unten)
+          (document.activeElement as HTMLElement | null)?.blur();
+          form.prepend(meldung);
+          meldung.scrollIntoView({ block: 'start' });
         } else if (r.status === 400 && b.felder) {
           meldung.textContent = 'Bitte prüfen: ' + Object.values(b.felder).join(' · ');
         } else if (r.status === 429) {
