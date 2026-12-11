@@ -18,13 +18,13 @@ export const SEITEN = {
     pfad: '/',
     titel: 'SELBSTGEMACHT – Gäste- und Seminarhaus in Thüringen',
     beschreibung:
-      'Ein Haus, exklusiv für eine Gruppe: Gäste- und Seminarhaus in Arnsgrün für Gruppen, Tagungen, Kurse und Retreats, 22 Betten in 10 Zimmern mit 10 Bädern.',
+      'Ein Haus, exklusiv für eine Gruppe: Gäste- und Seminarhaus in Arnsgrün für Gruppen, Tagungen, Kurse und Retreats, 22 Betten (bis zu 30 mit Aufbettung) in 10 Zimmern mit eigenem Bad.',
   },
   gruppen: {
     pfad: '/gruppen/',
     titel: 'Gruppenunterkunft für Familien und Freunde · SELBSTGEMACHT',
     beschreibung:
-      'Das ganze Haus für Familientreffen, Freundeskreise und Gruppen: 10 Zimmer, 22 Betten, Küche, 2 Terrassen, Holzkohlegrill, Steinbackofen, Außenküche.',
+      'Das ganze Haus für Familientreffen, Freundeskreise und Gruppen: 10 Zimmer, 22 Betten (bis zu 30 mit Aufbettung), Küche, 2 Terrassen, Holzkohlegrill, Steinbackofen, Außenküche.',
   },
   tagungen: {
     pfad: '/tagungen/',
