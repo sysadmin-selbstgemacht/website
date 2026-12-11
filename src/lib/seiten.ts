@@ -18,7 +18,7 @@ export const SEITEN = {
     pfad: '/',
     titel: 'SELBSTGEMACHT – Gäste- und Seminarhaus in Thüringen',
     beschreibung:
-      'Ein Haus, exklusiv für eine Gruppe: Gäste- und Seminarhaus in Arnsgrün für Gruppen, Tagungen, Kurse und Retreats, 22 Betten (bis zu 30 mit Aufbettung) in 10 Zimmern mit eigenem Bad.',
+      'Ein Haus, exklusiv für eine Gruppe: Gäste- und Seminarhaus in Arnsgrün für Gruppen, Tagungen, Kurse und Retreats, 22 Betten (bis zu 30 mit Aufbettung) in 10 Zimmern mit 10 Bädern.',
   },
   gruppen: {
     pfad: '/gruppen/',
