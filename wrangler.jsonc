@@ -27,6 +27,9 @@
   "keep_vars": true,
   "vars": { "MAIL_MODUS": "senden", "GITHUB_REPO": "sysadmin-selbstgemacht/website" },
   "preview_urls": true,
+  // Protokollierung (14.12.2026): nur eigene Fehlermeldungen (console.error), keine Aufruf-Protokolle mit
+  // Adressen/Kopfzeilen der Besucher. Der Worker protokolliert nie den Inhalt einer Anfrage.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   // Vorschau je Branch und Pull Request (Workers Builds, Befehl `npx wrangler preview`).
   // Bindings und Variablen werden NICHT von oben geerbt, sie müssen hier eigens stehen.
   // MEDIEN: gleicher Bucket, damit die Vorschau eines Termins sein Bild zeigt.
