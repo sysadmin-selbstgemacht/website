@@ -108,7 +108,7 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
     </div>
     <div class="paar-desktop">
       <label class="fl" data-feld="email"><input class="fi" name="email" type="email" autocomplete="email" maxlength="200" placeholder={STANDARD.email} /><span>{STANDARD.email}</span></label>
-      <label class="fl" data-feld="telefon"><input class="fi" name="telefon" type="tel" autocomplete="tel" maxlength="50" placeholder={STANDARD.telefon} /><span data-text="telefon">{STANDARD.telefon}</span></label>
+      <label class="fl" data-feld="telefon"><input class="fi" name="telefon" type="tel" autocomplete="tel" maxlength="50" placeholder={`${STANDARD.telefon}, z. B. +49 …`} /><span data-text="telefon">{STANDARD.telefon}</span></label>
     </div>
     <label class="fl" data-feld="nachricht"><textarea class="fi" name="nachricht" rows="3" maxlength="5000" placeholder={STANDARD.nachricht}></textarea><span data-text="nachricht">{STANDARD.nachricht}</span></label>
     <!-- verstecktes Feld: nur Bots füllen es (display:none, unverfänglicher Name) -->
@@ -150,6 +150,8 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
   .fortschritt button[aria-current='step'] { font-weight: 500; color: #000; }
 
   /* Floating Label: Beschriftung im Feld (Platzhalter), beim Tippen klein über dem Feld */
+  /* Kein Doppeltipp-Zoom (Kalender in Safari, Video 14.12.) */
+  .anfrageformular { touch-action: manipulation; }
   .fl { position: relative; display: block; font-size: 16px; color: var(--neutral-600); }
   .fi { height: 48px; width: 100%; border: 1px solid var(--feldrand); border-radius: var(--radius-md); padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; background: #fff; color: #000; }
   textarea.fi { height: auto; padding: 12px; resize: vertical; }
@@ -471,38 +473,8 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
     form.querySelectorAll<HTMLButtonElement>('[data-zu-schritt]').forEach((b) =>
       b.addEventListener('click', () => zeigeSchritt(+b.dataset.zuSchritt! as 1 | 2)));
 
-    // ---------- iPhone-Tastatur (10.12., überarbeitet 11.12.2026) ----------
-    // In Browsern wie Ecosia auf dem iPhone schiebt der Browser beim Öffnen der Tastatur den sichtbaren
-    // Ausschnitt zu weit, das Feld verschwindet ganz aus dem Bild. Dann rücken wir es einmal in die Mitte.
-    // Nur wenn es vollständig außerhalb liegt und nur einmal je Antippen: Safari macht es selbst richtig,
-    // ein Nachkorrigieren dort führte zum Hin- und Herspringen (Video 11.12.).
-    const vv = window.visualViewport;
-    if (vv && matchMedia('(pointer: coarse)').matches) {
-      let ziel: HTMLElement | null = null;
-      let zeitgeber = 0;
-      let seit = 0;
-      const nachruecken = () => {
-        if (!ziel || document.activeElement !== ziel || Date.now() - seit > 1500) return;
-        const r = ziel.getBoundingClientRect();
-        const oben = vv.offsetTop;
-        const unten = vv.offsetTop + vv.height;
-        if (r.bottom > oben && r.top < unten) return; // wenigstens teilweise sichtbar: nichts tun
-        const t = ziel;
-        ziel = null; // nur einmal
-        window.scrollBy(0, r.top + r.height / 2 - (oben + vv.height / 2));
-        if (t) t.focus({ preventScroll: true });
-      };
-      const spaeter = () => { clearTimeout(zeitgeber); zeitgeber = window.setTimeout(nachruecken, 150); };
-      form.addEventListener('focusin', (e) => {
-        const t = e.target as HTMLElement;
-        if (!t.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')) return;
-        ziel = t;
-        seit = Date.now();
-        window.setTimeout(nachruecken, 500);
-      });
-      form.addEventListener('focusout', () => { ziel = null; });
-      vv.addEventListener('resize', spaeter);
-    }
+    // Kein eigenes Scrollen beim Antippen von Feldern (14.12.2026). Versuche am 10./11.12. (visualViewport)
+    // kollidierten mit dem Einblenden durch den Browser und ließen Safari springen. Das macht der Browser allein.
 
     // ---------- Anzeige ----------
     const ohneAnliegen = form.querySelector<HTMLElement>('[data-ohne-anliegen]');
@@ -546,7 +518,7 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
         const text = b[f] ?? STANDARD[f] ?? f;
         s.textContent = text;
         const input = s.parentElement?.querySelector<HTMLInputElement>('input:not([type=date]), textarea');
-        if (input) input.placeholder = bsp[f] ?? text;
+        if (input) input.placeholder = bsp[f] ?? (f === 'telefon' ? `${text}, z. B. +49 …` : text);
       });
       schrittZeigen();
     }
@@ -559,18 +531,26 @@ const variante = termin ? 'termin' : anliegen ? 'fest' : 'auswahl';
       sperrhinweis.textContent = a === 'sonstiges'
         ? 'Wird aktiv, sobald alle Pflichtfelder und Ihre Nachricht ausgefüllt sind.'
         : 'Wird aktiv, sobald alle Pflichtfelder ausgefüllt sind.';
-      sperrhinweis.hidden = !knopf.disabled;
+      sperrhinweis.style.visibility = knopf.disabled ? '' : 'hidden'; // Platz bleibt: keine Höhenänderung
       if (a in FELDER && zweistufig(a)) {
         const ok = schritt1Gueltig();
         weiter.disabled = !ok;
         weiterhinweis.textContent = weiterText(a);
-        weiterhinweis.hidden = ok;
+        weiterhinweis.style.visibility = ok ? 'hidden' : '';
         zuSchritt.forEach((b) => { if (b.dataset.zuSchritt === '2') b.disabled = !ok; });
         // Wird Schritt 1 nachträglich ungültig (z. B. Belegung neu geladen), zurück zu Schritt 1
         if (schritt === 2 && !ok) { schritt = 1; schrittZeigen(); }
       }
     }
-    form.addEventListener('change', () => { anzeigen(); sperre(); });
+    // Neu aufbauen nur, wenn sich sichtbare Felder ändern können (Anliegen, Flexibel, Zeitraum, Kalender).
+    // Beim Wechsel zwischen Kontaktfeldern bleibt die Seite unverändert, sonst verschiebt sie sich
+    // genau dann, wenn der Browser für die Tastatur scrollt (Springen auf dem iPhone).
+    const NEU_AUFBAUEN = new Set(['anliegen', 'offen', 'von', 'bis']);
+    form.addEventListener('change', (e) => {
+      const n = (e.target as HTMLInputElement | null)?.name;
+      if (e.target === form || !n || NEU_AUFBAUEN.has(n)) anzeigen();
+      sperre();
+    });
     form.addEventListener('input', sperre);
     anzeigen();
     sperre();
