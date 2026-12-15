@@ -28,9 +28,8 @@ const beschreibung = angaben.beschreibung;
 const STANDARD_BILD = '/teilen/selbstgemacht-haus.jpg';
 const bild = ('bild' in angaben ? (angaben.bild as string | undefined) : undefined) ?? STANDARD_BILD;
 
-// Bis zum Go-live wird keine Seite indexiert.
-// Beim Go-live auf false setzen (siehe Betriebsdoku: go-live.md).
-const NOINDEX = true;
+// Indexierung frei seit dem Go-live. Testadressen sperrt public/_headers (X-Robots-Tag je Host).
+const NOINDEX = false;
 const seitentitel = angaben.titel;
 const kanonisch = new URL(Astro.url.pathname, Astro.site);
 const bildUrl = new URL(bild, Astro.site).href;
