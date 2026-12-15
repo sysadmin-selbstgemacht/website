@@ -51,3 +51,5 @@ Tee, Kaffee, hausgemachter Apfelsaft während der Kurszeit
 ca. 15 Stunden Wollzeit
 
 Besuch bei unseren Wolllieferanten auf der Lamaweide
+
+Vom Spinnvirus infiziert? Dann melde dich bis spätestens 05.01.27 an. Ich freue mich schon sehr auf unser faserfusseliges Wochenende.
