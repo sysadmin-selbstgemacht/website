@@ -6,7 +6,7 @@ ende: 2027-01-17
 uhrzeit_beginn: "12:00"
 uhrzeit_ende: "15:00"
 eigener_termin: true
-kurzbeschreibung: "Von der Rohfaser zum ersten eigenen Garn- ein Wochenende zum Schwelgen in Faservielfalt und der Magie ihrer Verarbeitung."
+kurzbeschreibung: "Von der Rohfaser zum ersten eigenen Garn- ein Wochenende zum Schwelgen in Faservielfalt und der Magie ihrer Verarbeitung mit max. 6 Teilnehmenden"
 bild: "medien/termine/2027-01-15-spinnen-lernen-fuer-anfae-4j5t2m"
 bild_alt: "Heißgeliebte Anfangswerke"
 bild_nachweis: "Katrin Liesch"
@@ -36,7 +36,7 @@ Heute geht's ans Spinnrad\! Füße, Hände und ein bisschen Magie. In Ruhe übst
 
 Spule voll und was machst du jetzt damit? Aus zwei Fäden wird ein richtig schönes flauschiges Garn. Ich zeige dir, wie du verzwirnst, damit alles schön haltbar und griffig wird. Zum Schluss schauen wir uns an, wie du dein Garn pflegst, und sammeln Ideen, was du aus deiner ersten Wolle zaubern kannst.
 
-**Was enthalten ist auf einen Blick:**
+**Was im Kurs enthalten ist auf einen Blick:**
 
 Spinnkurs von Freitag - Sonntag inkl. Wolle und Geräte ( verschiedene Spinnräder, Spindeln, Karden usw.)
 
